@@ -1,3 +1,10 @@
+# [1.2.0](https://github.com/MythEclipse/hub/compare/v1.1.4...v1.2.0) (2026-12-03)
+
+
+### Features
+
+* **portfolio:** remove MCPedia from the project ledger ([6d0a984](https://github.com/MythEclipse/hub/commit/6d0a98445dea39c46e10b925b74ab443336e1405))
+
 ## [1.1.4](https://github.com/MythEclipse/hub/compare/v1.1.3...v1.1.4) (2026-11-20)
 
 
