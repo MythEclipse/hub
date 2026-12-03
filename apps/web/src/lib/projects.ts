@@ -250,42 +250,4 @@ export const projects: readonly Project[] = [
       "https://github.com/asepharyana/pr-agent-server",
     ),
   },
-  {
-    name: "MCPedia",
-    tagline: {
-      en: "Markdown knowledge base, readable by humans and agents",
-      id: "Basis pengetahuan Markdown, bisa dibaca manusia dan agent",
-    },
-    summary: {
-      en: "Content lives as plain Markdown in Git. It is indexed into Postgres — weighted full-text plus chunked embeddings — and served through one Core layer that the web UI, the MCP server, the API and the worker all share.",
-      id: "Konten tinggal sebagai Markdown biasa di dalam Git. Terindeks ke Postgres — full-text berbobot plus embedding per potongan — lalu disajikan lewat satu lapisan Core yang dipakai bersama oleh web UI, MCP server, API, dan worker.",
-    },
-    highlights: {
-      en: [
-        "The same content is queryable by a person in a browser and by an agent over MCP",
-        "Weighted tsvector search alongside cosine similarity, not one instead of the other",
-        "A BullMQ worker reindexes on a git push webhook, so the index follows the repository",
-        "One shared Core: no interface re-implements business logic",
-      ],
-      id: [
-        "Konten yang sama bisa dijawab orang di browser dan agent lewat MCP",
-        "Pencarian tsvector berbobot berdampingan dengan cosine similarity, bukan salah satu saja",
-        "Worker BullMQ membangun ulang index saat webhook git push, jadi index mengikuti repository",
-        "Satu Core bersama: tidak ada antarmuka yang mengulang ulang logika bisnis",
-      ],
-    },
-    stack: [
-      "TypeScript",
-      "Next.js 16",
-      "tRPC",
-      "PostgreSQL",
-      "pgvector",
-      "BullMQ",
-      "MCP",
-    ],
-    links: links(
-      "https://wiki.asepharyana.my.id/",
-      "https://github.com/asepharyana/mcpedia",
-    ),
-  },
 ];
