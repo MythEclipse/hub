@@ -48,51 +48,6 @@ function links(live?: string, source?: string): ProjectLink[] {
 
 export const projects: readonly Project[] = [
   {
-    name: "ZeaVis Edu",
-    tagline: {
-      en: "Computer Vision diagnosis for corn leaf disease",
-      id: "Deteksi Computer Vision untuk penyakit daun jagung",
-    },
-    summary: {
-      en: "An educational app that helps farmers, agriculture students and field extension officers identify corn leaf disease from a photo — Blight, Rust, Leaf Spot or Healthy — with treatment guidance alongside the verdict. Built as a capstone for the Pijak × IBM SkillsBuild programme.",
-      id: "Aplikasi belajar yang membantu petani, mahasiswa pertanian, dan penyuluh lapangan mengenali penyakit daun jagung dari foto — Hawar, Karat, Bercak Daun, atau Sehat — lengkap dengan panduan penanganan di samping hasil diagnosisnya. Dibangun sebagai capstone untuk program Pijak × IBM SkillsBuild.",
-    },
-    highlights: {
-      en: [
-        "EfficientNetV2B0 classifier trained in Keras, served through a Rust inference service (Axum + ONNX Runtime)",
-        "Bun + Elysia API with Drizzle and PostgreSQL; React 19 + Vite web client",
-        "Tauri 2 build for Android, so the diagnosis works in the field without a browser",
-        "Streamed, size-validated uploads — the untrusted path into the system",
-      ],
-      id: [
-        "Classifier EfficientNetV2B0 dilatih di Keras, disajikan lewat service inferensi Rust (Axum + ONNX Runtime)",
-        "API Bun + Elysia dengan Drizzle dan PostgreSQL; klien web React 19 + Vite",
-        "Build Tauri 2 untuk Android, sehingga diagnosis tetap jalan di lapangan tanpa browser",
-        "Upload streaming dengan validasi ukuran — satu-satunya jalur data tak dipercaya ke sistem",
-      ],
-    },
-    stack: [
-      "TypeScript",
-      "Rust",
-      "Bun",
-      "Elysia",
-      "Axum",
-      "Drizzle",
-      "PostgreSQL",
-      "ONNX Runtime",
-      "TensorFlow",
-      "Tauri 2",
-    ],
-    links: links(
-      "https://zeavisedu.asepharyana.my.id/",
-      "https://github.com/ATLAS-PJK-GM007/ZeaVis-Edu",
-    ),
-    context: {
-      en: "One of five authors on this one — system architecture, the RESTful API, and deployment were mine. The repository is under a group account, so the commit history shows who touched what.",
-      id: "Saya salah satu dari lima penulis di proyek ini — arsitektur sistem, API RESTful, dan deployment bagian saya. Repository-nya berada di akun kelompok, jadi riwayat commit menunjukkan siapa yang menyentuh apa.",
-    },
-  },
-  {
     name: "GMW — Guild Moderation Watcher",
     tagline: {
       en: "LLM moderation for a Discord guild, with an audit trail",
@@ -249,5 +204,50 @@ export const projects: readonly Project[] = [
       "https://pr-agent.asepharyana.my.id/",
       "https://github.com/asepharyana/pr-agent-server",
     ),
+  },
+  {
+    name: "ZeaVis Edu",
+    tagline: {
+      en: "Computer Vision diagnosis for corn leaf disease",
+      id: "Deteksi Computer Vision untuk penyakit daun jagung",
+    },
+    summary: {
+      en: "An educational app that helps farmers, agriculture students and field extension officers identify corn leaf disease from a photo — Blight, Rust, Leaf Spot or Healthy — with treatment guidance alongside the verdict. Built as a capstone for the Pijak × IBM SkillsBuild programme.",
+      id: "Aplikasi belajar yang membantu petani, mahasiswa pertanian, dan penyuluh lapangan mengenali penyakit daun jagung dari foto — Hawar, Karat, Bercak Daun, atau Sehat — lengkap dengan panduan penanganan di samping hasil diagnosisnya. Dibangun sebagai capstone untuk program Pijak × IBM SkillsBuild.",
+    },
+    highlights: {
+      en: [
+        "EfficientNetV2B0 classifier trained in Keras, served through a Rust inference service (Axum + ONNX Runtime)",
+        "Bun + Elysia API with Drizzle and PostgreSQL; React 19 + Vite web client",
+        "Tauri 2 build for Android, so the diagnosis works in the field without a browser",
+        "Streamed, size-validated uploads — the untrusted path into the system",
+      ],
+      id: [
+        "Classifier EfficientNetV2B0 dilatih di Keras, disajikan lewat service inferensi Rust (Axum + ONNX Runtime)",
+        "API Bun + Elysia dengan Drizzle dan PostgreSQL; klien web React 19 + Vite",
+        "Build Tauri 2 untuk Android, sehingga diagnosis tetap jalan di lapangan tanpa browser",
+        "Upload streaming dengan validasi ukuran — satu-satunya jalur data tak dipercaya ke sistem",
+      ],
+    },
+    stack: [
+      "TypeScript",
+      "Rust",
+      "Bun",
+      "Elysia",
+      "Axum",
+      "Drizzle",
+      "PostgreSQL",
+      "ONNX Runtime",
+      "TensorFlow",
+      "Tauri 2",
+    ],
+    links: links(
+      "https://zeavisedu.asepharyana.my.id/",
+      "https://github.com/ATLAS-PJK-GM007/ZeaVis-Edu",
+    ),
+    context: {
+      en: "One of five authors on this one — system architecture, the RESTful API, and deployment were mine. The repository is under a group account, so the commit history shows who touched what.",
+      id: "Saya salah satu dari lima penulis di proyek ini — arsitektur sistem, API RESTful, dan deployment bagian saya. Repository-nya berada di akun kelompok, jadi riwayat commit menunjukkan siapa yang menyentuh apa.",
+    },
   },
 ];
