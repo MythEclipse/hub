@@ -1,3 +1,10 @@
+# [1.3.0](https://github.com/MythEclipse/hub/compare/v1.2.1...v1.3.0) (2026-12-15)
+
+
+### Features
+
+* **portfolio:** move ZeaVis Edu to the bottom of the project list ([8448c90](https://github.com/MythEclipse/hub/commit/8448c903a5b72e66a5b3b34935846262591b1127))
+
 ## [1.2.1](https://github.com/MythEclipse/hub/compare/v1.2.0...v1.2.1) (2026-12-14)
 
 
