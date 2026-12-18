@@ -2,6 +2,8 @@
 
 Personal portfolio SPA and live infrastructure monitor.
 
+**Live:** <https://asepharyana.my.id>
+
 A **pnpm + [moon](https://moonrepo.dev) monorepo**: a Hono/oRPC API that scrapes
 systemd and Prometheus, and a Vite + React SPA that renders it.
 
@@ -40,7 +42,7 @@ from `apps/api`, never runtime code.
 
 The project catalogue is static data in `apps/web/src/lib/projects.ts` and is
 rendered by `components/portfolio/project-card.tsx`. Every entry is a project
-that exists in a repo under `github.com/asepharyana`, and every `Live` link was
+that exists in a repo under `github.com/MythEclipse`, and every `Live` link was
 checked against its hostname. A claim the repository contradicts is a bug in
 that file — `projects.test.ts` guards the structural invariants (no duplicate
 names, https-only links, no empty fields), but nothing can check prose against
@@ -160,12 +162,12 @@ This repo publishes 1 image(s):
 
 | Package | Image                               |
 | ------- | ----------------------------------- |
-| `hub`   | `ghcr.io/asepharyana/hub:<version>` |
+| `hub`   | `ghcr.io/mytheclipse/hub:<version>` |
 
 Pull one without touching the registry UI:
 
 ```bash
-docker pull ghcr.io/asepharyana/hub:<version>
+docker pull ghcr.io/mytheclipse/hub:<version>
 ```
 
 ### Adding or removing an image
