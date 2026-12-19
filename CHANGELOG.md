@@ -1,3 +1,10 @@
+## [1.6.1](https://github.com/MythEclipse/hub/compare/v1.6.0...v1.6.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **web:** cache-bust favicon links and set static cache-control headers ([4e8d14c](https://github.com/MythEclipse/hub/commit/4e8d14c652f1eee26c575b76fc66ccef48fcae44))
+
 # [1.6.0](https://github.com/MythEclipse/hub/compare/v1.5.0...v1.6.0) (2026-12-19)
 
 
