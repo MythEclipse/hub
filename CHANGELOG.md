@@ -1,3 +1,10 @@
+# [1.6.0](https://github.com/MythEclipse/hub/compare/v1.5.0...v1.6.0) (2026-12-19)
+
+
+### Features
+
+* **branding:** overhaul pixel-art brand identity and localized SEO ([dba64e5](https://github.com/MythEclipse/hub/commit/dba64e53a2e9337956dff872c1f1531803218a42))
+
 # [1.5.0](https://github.com/MythEclipse/hub/compare/v1.4.0...v1.5.0) (2026-12-19)
 
 
