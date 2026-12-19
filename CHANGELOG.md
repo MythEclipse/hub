@@ -1,3 +1,10 @@
+# [1.5.0](https://github.com/MythEclipse/hub/compare/v1.4.0...v1.5.0) (2026-12-19)
+
+
+### Features
+
+* **web:** rebuild frontend in the Signal Room theme ([7fc7a94](https://github.com/MythEclipse/hub/commit/7fc7a948d065f651157f1ea99284fe94539add48))
+
 # [1.4.0](https://github.com/MythEclipse/hub/compare/v1.3.1...v1.4.0) (2026-12-19)
 
 
