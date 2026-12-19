@@ -6,6 +6,26 @@ export const en = {
     description:
       "Backend and infrastructure engineer. Seven deployed services, and every claim is checkable.",
   },
+  hero: {
+    statement:
+      "This page is served from the same machine it measures. The readings are live, not a screenshot.",
+    scroll: "Scroll to inspect",
+  },
+  nav: {
+    work: "Work",
+    profile: "Profile",
+    access: "Access",
+    dashboard: "Dashboard",
+  },
+  ticker: [
+    "Backend",
+    "Infrastructure",
+    "Rust",
+    "TypeScript",
+    "Systemd",
+    "Self-hosted",
+    "Live from the host",
+  ],
   form: {
     id: "29-A",
     kind: "Service inspection sheet",
@@ -60,12 +80,14 @@ export const en = {
   },
   about: {
     heading: "PROFILE",
+    headline: "One person on one host, from schema to systemd.",
     p1: "I build backend services and the infrastructure that runs them: database schemas, systemd units, and the deploy path that carries a commit onto a server with no manual steps. The stack changes from project to project.",
     p2: "What I have is not production experience, but repetition: designing, debugging, and then keeping it alive.",
     p3: "I started with a university project, and kept building on my own because I wanted something that genuinely runs. If something here goes down, I know why, because I am the one who changed it.",
   },
   ledger: {
     count: "{n} services built and run, most of them live right now.",
+    heading: "Built, shipped, still running.",
     whatItDoes: "What it does",
     whatItDoesHint: "open",
     whatItDoesClose: "close",
@@ -98,5 +120,9 @@ export const en = {
     freeNote:
       "The `free` model is a router-managed pool, so capacity is shared and the key can be rotated without notice. It is OpenAI-compatible: point any client at the base URL and use the key as a bearer token.",
   },
-  footer: { built: "Sheet {id}, printed from live infrastructure." },
+  footer: {
+    built: "Sheet {id}, printed from live infrastructure.",
+    heading: "Check the live machine.",
+    backToTop: "Back to top",
+  },
 } satisfies Messages;

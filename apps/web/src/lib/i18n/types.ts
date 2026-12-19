@@ -19,6 +19,18 @@ export function isLocale(value: string): value is Locale {
  */
 export interface Messages {
   meta: { title: string; description: string };
+  hero: {
+    statement: string;
+    scroll: string;
+  };
+  nav: {
+    work: string;
+    profile: string;
+    access: string;
+    dashboard: string;
+  };
+  /** The background ticker strip — one short word per item. */
+  ticker: readonly string[];
   form: {
     id: string;
     kind: string;
@@ -74,9 +86,16 @@ export interface Messages {
     unitSuffix: string;
     servicesRunning: string;
   };
-  about: { heading: string; p1: string; p2: string; p3: string };
+  about: {
+    heading: string;
+    headline: string;
+    p1: string;
+    p2: string;
+    p3: string;
+  };
   ledger: {
     count: string;
+    heading: string;
     whatItDoes: string;
     whatItDoesHint: string;
     whatItDoesClose: string;
@@ -114,5 +133,5 @@ export interface Messages {
     example: string;
     freeNote: string;
   };
-  footer: { built: string };
+  footer: { built: string; heading: string; backToTop: string };
 }

@@ -1,46 +1,47 @@
 import { useQuery } from "@tanstack/react-query";
 import {
+  ArrowDown,
   ArrowRight,
+  ArrowUp,
   ArrowUpRight,
-  ChevronRight,
   ExternalLink,
   Mail,
 } from "lucide-react";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useRef } from "react";
+import { Marquee } from "#/components/motion/marquee";
+import { SignalScope } from "#/components/motion/signal-scope";
 import { AccessPanel } from "#/components/portfolio/access-panel";
 import {
   CheckMark,
+  CornerTicks,
   FieldLabel,
   Lamp,
   Stamp,
 } from "#/components/ui/form-primitives";
-import { countDegraded, isDegraded, type Tone } from "#/lib/dashboard/format";
+import {
+  countDegraded,
+  isDegraded,
+  reading,
+  type Tone,
+} from "#/lib/dashboard/format";
 import { sheetVerdict } from "#/lib/dashboard/verdict";
 import { interpolate } from "#/lib/i18n";
 import { useI18n, useLocalePath } from "#/lib/i18n/context";
+import { EASE, gsap, MOTION_QUERY, ScrollTrigger, useGSAP } from "#/lib/motion";
 import { projects } from "#/lib/projects";
 import { orpc } from "#/libs/orpc/client";
 
 const POLL_INTERVAL_MS = 15000;
 
-/* Full literal class names so Tailwind can see them: each project row carries
-   one of the six test-card bars as its identity. */
-const BAR_CHIP = [
-  "bg-bar-yellow",
-  "bg-bar-cyan",
-  "bg-bar-green",
-  "bg-bar-magenta",
-  "bg-bar-red",
-  "bg-bar-blue",
-] as const;
-
-const BAR_VAR = [
-  "var(--color-bar-yellow)",
-  "var(--color-bar-cyan)",
-  "var(--color-bar-green)",
-  "var(--color-bar-magenta)",
-  "var(--color-bar-red)",
-  "var(--color-bar-blue)",
+/* Full literal values so Tailwind can see the chips: each project carries one
+   signal tag as its identity. */
+const TAGS = [
+  { className: "bg-tag-yellow", color: "var(--color-tag-yellow)" },
+  { className: "bg-tag-cyan", color: "var(--color-tag-cyan)" },
+  { className: "bg-tag-green", color: "var(--color-tag-green)" },
+  { className: "bg-tag-magenta", color: "var(--color-tag-magenta)" },
+  { className: "bg-tag-red", color: "var(--color-tag-red)" },
+  { className: "bg-tag-blue", color: "var(--color-tag-blue)" },
 ] as const;
 
 const TONE_TEXT: Record<Tone, string> = {
@@ -84,113 +85,316 @@ export function PortfolioSheet() {
     { hour: "2-digit", minute: "2-digit" },
   );
 
+  const rootRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const currentRef = useRef<HTMLSpanElement>(null);
+
+  // The boot: headline lines lift out of their masks, the monitor clips in,
+  // and the two section headings arrive once as the page is scrolled to them.
+  // Everything is inside the motion-permitted media query, so a visitor who
+  // asked for less motion sees the finished page with nothing hidden.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(MOTION_QUERY, () => {
+        const tl = gsap.timeline({ defaults: { ease: EASE.out } });
+        tl.from(".hero-kicker", { y: 12, opacity: 0, duration: 0.45 })
+          .from(
+            ".hero-line",
+            { yPercent: 114, duration: 0.95, stagger: 0.09 },
+            "-=0.2",
+          )
+          .from(
+            ".hero-fade",
+            { y: 16, opacity: 0, duration: 0.55, stagger: 0.07 },
+            "-=0.55",
+          )
+          .from(
+            ".hero-panel",
+            { clipPath: "inset(0 0 100% 0)", duration: 0.8 },
+            "-=0.75",
+          )
+          .from(
+            ".hero-panel > *",
+            { y: 12, opacity: 0, duration: 0.4, stagger: 0.06 },
+            "-=0.4",
+          );
+
+        for (const el of gsap.utils.toArray<HTMLElement>("[data-reveal]")) {
+          gsap.from(el, {
+            y: 26,
+            opacity: 0,
+            duration: 0.8,
+            ease: EASE.out,
+            scrollTrigger: { trigger: el, start: "top 86%", once: true },
+          });
+        }
+
+        return () => tl.kill();
+      });
+
+      return () => mm.revert();
+    },
+    { scope: rootRef },
+  );
+
+  // The work ledger rides a horizontal track while the page holds. The layout
+  // switch is the same media query in styles.css, so the pinned layout and the
+  // animation can never disagree; elsewhere the panels are a plain grid.
+  useGSAP(
+    () => {
+      const pin = pinRef.current;
+      const track = trackRef.current;
+      const progress = progressRef.current;
+      if (!pin || !track) return;
+
+      const mm = gsap.matchMedia();
+      mm.add(
+        "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          const distance = () =>
+            Math.max(0, track.scrollWidth - window.innerWidth + 64);
+
+          const tween = gsap.to(track, {
+            x: () => -distance(),
+            ease: "none",
+            scrollTrigger: {
+              trigger: pin,
+              start: "top top",
+              end: () => `+=${distance()}`,
+              pin: true,
+              scrub: 1,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                if (progress) {
+                  progress.style.transform = `scaleX(${self.progress})`;
+                }
+                if (currentRef.current) {
+                  const index = Math.min(
+                    projects.length,
+                    Math.max(
+                      1,
+                      Math.round(self.progress * (projects.length - 1)) + 1,
+                    ),
+                  );
+                  currentRef.current.textContent = String(index).padStart(
+                    2,
+                    "0",
+                  );
+                }
+              },
+            },
+          });
+
+          // Fonts can land after the first measure; re-measure the track.
+          document.fonts.ready.then(() => ScrollTrigger.refresh());
+
+          return () => {
+            tween.scrollTrigger?.kill();
+            tween.kill();
+          };
+        },
+      );
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef },
+  );
+
+  const counterSign = [
+    {
+      href: `mailto:${t.actions.emailAddress}`,
+      label: t.actions.emailAddress,
+      icon: Mail,
+      external: false,
+    },
+    {
+      href: t.actions.linkedinUrl,
+      label: "linkedin.com/in/mytheclipse",
+      icon: ExternalLink,
+      external: true,
+    },
+    {
+      href: "https://github.com/MythEclipse",
+      label: "github.com/MythEclipse",
+      icon: ExternalLink,
+      external: true,
+    },
+  ];
+
   return (
-    <div className="sheet-print mx-auto flex w-full max-w-[1240px] flex-1 flex-col px-4 pb-16 sm:px-6 lg:px-8">
-      {/* ── Hero: the subject card on air ──────────────────────── */}
-      <section className="relative border border-rule">
-        <Corners />
-        <div className="grid lg:grid-cols-[minmax(0,1fr)_330px]">
-          <div className="px-6 py-10 sm:px-9 sm:py-12 lg:px-12 lg:py-12">
-            <p className="field-label">
-              <span className="text-ink">{t.form.id}</span>
-              {" · "}
-              {t.form.kind}
-              {" · "}
-              {t.form.revision}
+    <div ref={rootRef} className="flex w-full flex-1 flex-col">
+      {/* ── Hero: the console on air ──────────────────────────── */}
+      <section
+        id="top"
+        className="relative overflow-hidden border-b border-rule"
+      >
+        <div
+          aria-hidden="true"
+          className="grid-lines pointer-events-none absolute inset-0"
+        />
+        <div className="relative mx-auto grid max-w-[1320px] gap-12 px-5 pt-14 pb-16 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:pt-20 lg:pb-24">
+          <div className="flex flex-col lg:col-span-7">
+            <p className="hero-kicker flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-accent"
+              />
+              <span className="field-label text-ink">{t.form.id}</span>
+              <span className="field-label">· {t.form.kind}</span>
+              <span className="field-label">· {t.form.revision}</span>
             </p>
-            <h1 className="mt-4 text-[clamp(2.5rem,6.5vw,4rem)] leading-[0.95] font-bold tracking-[-0.035em] text-balance">
-              Asep Haryana Saputra
+
+            <h1 className="mt-6 font-display text-[clamp(3.6rem,9vw,8.6rem)] leading-[0.84] font-normal tracking-[-0.02em]">
+              <span className="line-mask">
+                <span className="line-inner hero-line">Asep</span>
+              </span>
+              <span className="line-mask">
+                <span className="line-inner hero-line">Haryana</span>
+              </span>
+              <span className="line-mask">
+                <span className="line-inner hero-line italic">
+                  Saputra<span className="text-accent-strong">.</span>
+                </span>
+              </span>
             </h1>
-            <p className="mt-3 max-w-[46ch] text-[13px] leading-[1.6] text-ink-soft sm:text-[14px]">
+
+            <p className="hero-fade mt-7 max-w-[46ch] text-[17px] leading-[1.55] text-ink">
+              {t.hero.statement}
+            </p>
+            <p className="hero-fade mt-3 text-[13px] text-ink-faint">
               {t.subject.degree} — {t.subject.role}
             </p>
 
-            {/* The countersign is the primary action: this is the block a
-                recruiter acts on, so it sits high and unstyled rather than
-                behind a button. */}
-            <div className="mt-7">
+            {/* The countersign is the primary action: the block a recruiter
+                acts on, so it sits high and is never hidden behind a menu. */}
+            <div className="hero-fade mt-8">
               <FieldLabel>{t.subject.countersign}</FieldLabel>
-              <ul className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-x-7 sm:gap-y-2.5">
-                <li>
+              <div className="mt-3">
+                <a
+                  href={localePath("/dashboard")}
+                  className="group inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-mono text-[11px] font-bold tracking-[0.1em] text-accent-ink uppercase transition-colors hover:bg-ink hover:text-paper"
+                >
+                  {t.actions.seeRunning}
+                  <ArrowRight
+                    size={13}
+                    aria-hidden="true"
+                    className="transition-transform duration-200 group-hover:translate-x-1"
+                  />
+                </a>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2.5">
+                {counterSign.map(({ href, label, icon: Icon, external }) => (
                   <a
-                    href={`mailto:${t.actions.emailAddress}`}
-                    className="group inline-flex items-center gap-2 text-[13px] text-ink underline-offset-4 hover:underline"
+                    key={label}
+                    href={href}
+                    {...(external
+                      ? { target: "_blank", rel: "noopener noreferrer" }
+                      : {})}
+                    className="group inline-flex items-center gap-2 font-mono text-[11px] text-ink-soft underline decoration-rule underline-offset-[6px] transition-colors hover:text-ink hover:decoration-ink"
                   >
-                    <Mail
-                      size={13}
+                    <Icon
+                      size={12}
+                      aria-hidden="true"
                       className="shrink-0 text-ink-faint transition-colors group-hover:text-ink"
                     />
-                    {t.actions.emailAddress}
+                    {label}
                   </a>
-                </li>
-                <li>
-                  <a
-                    href={t.actions.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-2 text-[13px] text-ink underline-offset-4 hover:underline"
-                  >
-                    <ExternalLink
-                      size={13}
-                      className="shrink-0 text-ink-faint transition-colors group-hover:text-ink"
-                    />
-                    linkedin.com/in/mytheclipse
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://github.com/MythEclipse"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-2 text-[13px] text-ink underline-offset-4 hover:underline"
-                  >
-                    <ExternalLink
-                      size={13}
-                      className="shrink-0 text-ink-faint transition-colors group-hover:text-ink"
-                    />
-                    github.com/MythEclipse
-                  </a>
-                </li>
-              </ul>
+                ))}
+              </div>
             </div>
+
+            <p className="hero-fade mt-10 flex items-center gap-2.5 font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase">
+              <ArrowDown size={12} aria-hidden="true" />
+              {t.hero.scroll}
+            </p>
           </div>
 
-          {/* ── Live tally: the transmission's own reading ──────── */}
-          <div className="relative flex flex-col border-t border-rule px-6 py-9 sm:px-9 lg:border-t-0 lg:border-l lg:px-10 lg:py-12">
-            <Crosshair className="pointer-events-none absolute top-7 right-7 hidden size-14 text-rule lg:block" />
-            <div>
-              <FieldLabel>{t.subject.overall}</FieldLabel>
-              <div className="mt-3 flex items-baseline gap-2.5">
-                <span
-                  className={`reading text-[44px] leading-none font-bold ${
-                    hasData ? TONE_TEXT[verdict.tone] : "text-ink-faint"
-                  }`}
-                >
-                  {hasData ? `${healthy} / ${total}` : "—"}
-                </span>
-                <span className="reading text-[11px] text-ink-faint">
-                  {hasData ? t.status.unitSuffix : t.status.noData}
+          {/* ── Live monitor: the machine's own reading ─────────── */}
+          <div className="flex items-center lg:col-span-5 lg:items-start lg:pt-6">
+            <div className="hero-panel relative w-full border border-rule bg-paper-raised p-6 sm:p-7">
+              <CornerTicks />
+              <div className="flex items-center justify-between gap-3">
+                <FieldLabel>{t.subject.overall}</FieldLabel>
+                <span className="reading text-[10px] text-ink-faint">
+                  {checkedAt}
                 </span>
               </div>
-              <div className="mt-4 flex items-center gap-2">
-                <Lamp tone={hasData ? verdict.tone : "none"} />
-                <span
-                  className={`reading text-[10px] font-bold tracking-[0.08em] uppercase ${
-                    hasData ? TONE_TEXT[verdict.tone] : "text-ink-faint"
-                  }`}
-                >
-                  {hasData ? verdict.text : t.status.noData}
-                </span>
-              </div>
-              <div className="mt-6">
+
+              <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <div
+                    className={`reading text-[clamp(3rem,6vw,4.5rem)] leading-none font-bold ${
+                      hasData ? TONE_TEXT[verdict.tone] : "text-ink-faint"
+                    }`}
+                  >
+                    {hasData ? healthy : "—"}
+                    <span className="text-[0.42em] text-ink-faint">
+                      /{hasData ? total : "—"}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex items-center gap-2">
+                    <Lamp tone={hasData ? verdict.tone : "none"} />
+                    <span
+                      className={`reading text-[10px] font-bold tracking-[0.1em] uppercase ${
+                        hasData ? TONE_TEXT[verdict.tone] : "text-ink-faint"
+                      }`}
+                    >
+                      {hasData ? verdict.text : t.status.noData}
+                    </span>
+                    <span className="reading text-[10px] text-ink-faint">
+                      {hasData ? t.status.unitSuffix : null}
+                    </span>
+                  </div>
+                </div>
                 <Stamp>
                   {interpolate(t.form.verifiedStamp, { time: checkedAt })}
                 </Stamp>
               </div>
-            </div>
 
-            <div className="mt-10 lg:mt-auto lg:pt-10">
-              <p className="max-w-[34ch] text-[11px] leading-[1.6] text-ink-soft">
+              <div className="mt-6 h-24 border-y border-rule-soft py-2">
+                <SignalScope tone={hasData ? verdict.tone : "none"} />
+              </div>
+
+              <dl className="mt-4 grid grid-cols-3 gap-3">
+                {[
+                  {
+                    label: t.dashboard.cpu,
+                    value: reading(
+                      data?.node.cpu ?? null,
+                      (v) => `${v.toFixed(0)}%`,
+                    ),
+                  },
+                  {
+                    label: t.dashboard.ram,
+                    value: reading(
+                      data?.node.ram ?? null,
+                      (v) => `${v.toFixed(0)}%`,
+                    ),
+                  },
+                  {
+                    label: t.dashboard.disk,
+                    value: reading(
+                      data?.node.disk ?? null,
+                      (v) => `${v.toFixed(0)}%`,
+                    ),
+                  },
+                ].map((item) => (
+                  <div key={item.label} className="flex flex-col gap-1">
+                    <dt className="field-label">{item.label}</dt>
+                    <dd className="reading text-[15px] font-bold text-ink">
+                      {item.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              <p className="mt-5 text-[12px] leading-[1.6] text-ink-soft">
                 {t.dashboard.note}
               </p>
             </div>
@@ -198,206 +402,241 @@ export function PortfolioSheet() {
         </div>
       </section>
 
-      {/* ── Claim ledger ────────────────────────────────────────── */}
-      <section className="mt-12">
-        <div className="max-w-[62ch]">
-          <FieldLabel>{t.form.ledger}</FieldLabel>
-          <p className="mt-2 text-[12px] leading-[1.6] text-ink-soft">
-            {t.form.ledgerNote}
-          </p>
+      {/* ── Ticker ──────────────────────────────────────────────── */}
+      <Marquee items={t.ticker} />
+
+      {/* ── Claim ledger: a horizontal track while the page holds ── */}
+      <section
+        ref={sectionRef}
+        id="work"
+        className="relative border-b border-rule"
+      >
+        <div ref={pinRef} className="ledger-pin">
+          <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <FieldLabel>{t.form.ledger}</FieldLabel>
+                <h2
+                  data-reveal
+                  className="mt-2 font-display text-[clamp(2.4rem,5vw,4.2rem)] leading-[0.95] tracking-[-0.02em]"
+                >
+                  {t.ledger.heading}
+                </h2>
+              </div>
+              <p className="max-w-[36ch] text-[13px] leading-[1.6] text-ink-soft">
+                {t.form.ledgerNote}
+              </p>
+            </div>
+          </div>
+
+          <div className="ledger-viewport mt-7 lg:mt-8">
+            <div ref={trackRef} className="ledger-track">
+              {projects.map((project, i) => (
+                <ProjectPanel key={project.name} index={i} project={project} />
+              ))}
+            </div>
+          </div>
+
+          <div className="ledger-progress mx-auto mt-5 w-full max-w-[1320px] px-5 sm:px-8">
+            <div className="flex items-center gap-4">
+              <span
+                ref={currentRef}
+                className="reading text-[10px] font-bold text-accent-strong"
+              >
+                01
+              </span>
+              <div className="h-0.5 flex-1 bg-rule">
+                <div
+                  ref={progressRef}
+                  className="h-0.5 origin-left scale-x-0 bg-accent-strong"
+                />
+              </div>
+              <span className="reading text-[10px] text-ink-faint">
+                {String(projects.length).padStart(2, "0")}
+              </span>
+            </div>
+          </div>
         </div>
-
-        <div className="mt-5 h-px w-full bg-ink" />
-
-        <ol>
-          {projects.map((project, i) => (
-            <LedgerRow
-              key={project.name}
-              index={i + 1}
-              project={project}
-              barClass={BAR_CHIP[i % BAR_CHIP.length]}
-              barVar={BAR_VAR[i % BAR_VAR.length]}
-            />
-          ))}
-        </ol>
       </section>
 
       {/* ── Router credentials: the proof, handed over ──────────── */}
       <AccessPanel access={data?.access ?? null} />
 
       {/* ── Profile ─────────────────────────────────────────────── */}
-      <section className="mt-12 grid gap-4 lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-8">
-        <FieldLabel>{t.about.heading}</FieldLabel>
-        <div className="prose flex flex-col gap-3">
-          <p>{t.about.p1}</p>
-          <p>{t.about.p2}</p>
-          <p>{t.about.p3}</p>
+      <section id="profile" className="border-b border-rule py-20">
+        <div className="mx-auto grid max-w-[1320px] grid-cols-1 gap-8 px-5 sm:px-8 lg:grid-cols-[200px_minmax(0,1fr)]">
+          <FieldLabel>{t.about.heading}</FieldLabel>
+          <div className="min-w-0">
+            <h2
+              data-reveal
+              className="max-w-[20ch] font-display text-[clamp(2.2rem,4.6vw,3.8rem)] leading-[0.98] tracking-[-0.015em]"
+            >
+              {t.about.headline}
+            </h2>
+            <div className="mt-9 grid gap-5 md:grid-cols-2 md:gap-10">
+              <p className="prose">{t.about.p1}</p>
+              <div className="flex flex-col gap-5">
+                <p className="prose">{t.about.p2}</p>
+                <p className="prose">{t.about.p3}</p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ── Primary action: the card's own proof, one click away ── */}
-      <section className="mt-12 flex flex-wrap items-center justify-between gap-5 border-t border-ink pt-8">
-        <p className="max-w-[46ch] text-[12px] leading-[1.6] text-ink-soft">
-          {t.dashboard.note}
-        </p>
-        <div className="flex flex-wrap items-center gap-4">
-          <Stamp>
-            {interpolate(t.form.verifiedStamp, { time: checkedAt })}
-          </Stamp>
-          <a
-            href={localePath("/dashboard")}
-            className="inline-flex items-center gap-2 bg-ink px-5 py-3 font-mono text-[11px] font-bold tracking-[0.08em] text-paper uppercase transition-colors hover:bg-ink-soft"
-          >
-            {t.actions.seeRunning}
-            <ArrowRight size={12} />
-          </a>
+      {/* ── Primary action + footer ─────────────────────────────── */}
+      <footer className="relative overflow-hidden">
+        <div className="mx-auto max-w-[1320px] px-5 pt-20 pb-10 sm:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-8">
+            <div>
+              <FieldLabel>{t.form.cycle}</FieldLabel>
+              <h2
+                data-reveal
+                className="mt-3 max-w-[14ch] font-display text-[clamp(2.8rem,6.5vw,5.4rem)] leading-[0.92] tracking-[-0.02em]"
+              >
+                {t.footer.heading}
+              </h2>
+              <div className="mt-7 flex flex-wrap items-center gap-4">
+                <a
+                  href={localePath("/dashboard")}
+                  className="group inline-flex items-center gap-3 rounded-full bg-accent px-6 py-3.5 font-mono text-[11px] font-bold tracking-[0.12em] text-accent-ink uppercase transition-colors hover:bg-ink hover:text-paper"
+                >
+                  {t.actions.seeRunning}
+                  <ArrowRight
+                    size={14}
+                    aria-hidden="true"
+                    className="transition-transform duration-200 group-hover:translate-x-1"
+                  />
+                </a>
+                <Stamp>
+                  {interpolate(t.form.verifiedStamp, { time: checkedAt })}
+                </Stamp>
+              </div>
+            </div>
+            <a
+              href="#top"
+              className="group inline-flex items-center gap-2 rounded-full border border-rule px-4 py-2.5 font-mono text-[10px] tracking-[0.14em] text-ink-soft uppercase transition-colors hover:border-ink hover:text-ink"
+            >
+              {t.footer.backToTop}
+              <ArrowUp
+                size={12}
+                aria-hidden="true"
+                className="transition-transform duration-200 group-hover:-translate-y-0.5"
+              />
+            </a>
+          </div>
+
+          <div className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-6">
+            <p className="field-label">
+              {interpolate(t.footer.built, { id: t.form.id })}
+            </p>
+            <p className="field-label">
+              {t.subject.degree} — {t.subject.role}
+            </p>
+          </div>
         </div>
-      </section>
+
+        <p
+          aria-hidden="true"
+          className="pointer-events-none translate-y-[0.12em] overflow-hidden px-4 font-display text-[clamp(2rem,11vw,10.5rem)] leading-[0.78] tracking-[-0.03em] whitespace-nowrap text-ink/15 italic select-none"
+        >
+          Asep Haryana Saputra
+        </p>
+      </footer>
     </div>
   );
 }
 
-function LedgerRow({
+function ProjectPanel({
   index,
   project,
-  barClass,
-  barVar,
 }: {
   index: number;
   project: (typeof projects)[number];
-  barClass: (typeof BAR_CHIP)[number];
-  barVar: (typeof BAR_VAR)[number];
 }) {
   const { t, locale } = useI18n();
-
-  // Status is read off the project record rather than asserted: a project with
-  // no live URL cannot claim to be live. Each link carries its own tick, so a
-  // missing link means a missing claim instead of a missing word.
+  const tag = TAGS[index % TAGS.length] ?? TAGS[0];
 
   return (
-    <li
-      className="ledger-row group relative border-b border-rule-soft transition-colors hover:bg-paper-raised/60"
-      style={{ "--row-index": index - 1, "--row-bar": barVar } as CSSProperties}
+    <article
+      className="project-panel"
+      style={{ "--panel-tag": tag.color } as CSSProperties}
     >
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-5 gap-y-3 py-6 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-        <span className="flex items-center gap-3 pt-[3px]">
-          <span aria-hidden="true" className={`size-2.5 ${barClass}`} />
-          <span className="reading text-[12px] font-bold text-ink-faint">
-            {String(index).padStart(2, "0")}
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className={`size-2.5 rounded-full ${tag.className}`}
+          />
+          <span className="reading text-[11px] font-bold text-ink-faint">
+            {String(index + 1).padStart(2, "0")}
           </span>
-        </span>
-
-        <div className="min-w-0">
-          <h2 className="text-[17px] leading-snug font-bold tracking-[-0.01em] text-ink">
-            {project.name}
-          </h2>
-          <p className="mt-1 max-w-[68ch] text-[12px] leading-[1.6] text-ink-soft">
-            {project.tagline[locale]}
-          </p>
-          {/* The one-line summary was present in the catalogue but never shown.
-              It is the row's proof sentence, and it fills the column that was
-              otherwise a channel of empty paper. */}
-          <p className="mt-1.5 hidden max-w-[62ch] text-[11px] leading-[1.5] text-ink-faint xl:block">
-            {project.summary[locale]}
-          </p>
-
-          <details className="group/details mt-4">
-            <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 font-mono text-[9px] tracking-[0.12em] text-ink-faint uppercase transition-colors hover:text-ink">
-              <ChevronRight
-                size={10}
-                aria-hidden
-                className="transition-transform duration-200 group-open/details:rotate-90"
-              />
-              {t.ledger.whatItDoes}
-              <span className="text-ink-faint group-open/details:hidden">
-                {t.ledger.whatItDoesHint}
-              </span>
-              <span className="hidden group-open/details:inline">
-                {t.ledger.whatItDoesClose}
-              </span>
-            </summary>
-            <div className="mt-3 flex flex-col gap-4 border-l border-rule pl-4 lg:grid lg:grid-cols-2 lg:gap-6">
-              <ul className="flex flex-col gap-1.5">
-                {project.highlights[locale].map((h) => (
-                  <li
-                    key={h}
-                    className="text-[12px] leading-[1.5] text-ink-soft before:mr-2 before:text-ink-faint before:content-['—']"
-                  >
-                    {h}
-                  </li>
-                ))}
-              </ul>
-              <div className="flex flex-col gap-1.5">
-                <FieldLabel>{t.ledger.details}</FieldLabel>
-                <p className="text-[12px] leading-[1.5] text-ink-soft">
-                  {project.context?.[locale] ?? t.ledger.maintained}
-                </p>
-                <div className="mt-1 flex flex-wrap gap-x-2 gap-y-1">
-                  {project.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="font-mono text-[9px] tracking-[0.06em] text-ink-faint"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </details>
+          <span className="field-label">{project.stack[0]}</span>
         </div>
-
-        <div className="col-start-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 sm:col-start-3 sm:row-start-1 sm:flex-col sm:items-end sm:gap-2">
+        <div className="flex items-center gap-3">
           {project.links.map((link) => (
             <a
               key={`${link.label}-${link.href}`}
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="group/link inline-flex items-center gap-1.5 font-mono text-[9px] tracking-[0.1em] text-ink-faint uppercase transition-colors hover:text-ink"
+              className="group/link inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.1em] text-ink-faint uppercase transition-colors hover:text-ink"
             >
               <CheckMark
                 state="pass"
                 label={link.label === "Live" ? t.status.live : t.status.source}
               />
               <ArrowUpRight
-                size={9}
-                aria-hidden
+                size={10}
+                aria-hidden="true"
                 className="transition-transform duration-150 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
               />
             </a>
           ))}
         </div>
       </div>
-    </li>
-  );
-}
 
-/** The four registration marks framing the subject card. */
-function Corners() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      <span className="absolute top-0 left-0 h-3.5 w-3.5 border-t-2 border-l-2 border-ink" />
-      <span className="absolute top-0 right-0 h-3.5 w-3.5 border-t-2 border-r-2 border-ink" />
-      <span className="absolute bottom-0 left-0 h-3.5 w-3.5 border-b-2 border-l-2 border-ink" />
-      <span className="absolute right-0 bottom-0 h-3.5 w-3.5 border-r-2 border-b-2 border-ink" />
-    </div>
-  );
-}
+      <h3 className="font-display text-[clamp(2rem,3.2vw,2.9rem)] leading-[0.95] tracking-[-0.01em]">
+        {project.name}
+      </h3>
+      <p className="text-[14px] leading-[1.55] text-ink">
+        {project.tagline[locale]}
+      </p>
+      <p className="line-clamp-3 text-[12.5px] leading-[1.6] text-ink-soft">
+        {project.summary[locale]}
+      </p>
 
-/** The registration circle: a lens-alignment target, drawn not decorated. */
-function Crosshair({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 64 64"
-      fill="none"
-      stroke="currentColor"
-      className={className}
-    >
-      <circle cx="32" cy="32" r="26" strokeWidth="1" />
-      <path d="M32 1v11M32 52v11M1 32h11M52 32h11" strokeWidth="1.5" />
-      <circle cx="32" cy="32" r="2.5" strokeWidth="1" />
-    </svg>
+      <ul className="mt-auto flex flex-col gap-1.5 border-t border-rule-soft pt-4">
+        {project.highlights[locale].map((highlight) => (
+          <li
+            key={highlight}
+            className="flex gap-2.5 text-[12px] leading-[1.5] text-ink-soft"
+          >
+            <span
+              aria-hidden="true"
+              className="mt-[7px] size-1 shrink-0 rounded-full bg-ink-faint"
+            />
+            {highlight}
+          </li>
+        ))}
+      </ul>
+
+      <div className="flex flex-wrap gap-1.5 border-t border-rule-soft pt-3">
+        {project.stack.map((tech) => (
+          <span
+            key={tech}
+            className="rounded-full border border-rule px-2 py-0.5 font-mono text-[9.5px] tracking-[0.04em] text-ink-faint"
+          >
+            {tech}
+          </span>
+        ))}
+      </div>
+
+      {project.context && (
+        <p className="text-[11px] leading-[1.5] text-ink-faint">
+          {project.context[locale]}
+        </p>
+      )}
+    </article>
   );
 }

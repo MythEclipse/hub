@@ -4,16 +4,17 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f4f1ea" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0b0e0c" />
     <meta
       name="theme-color"
-      media="(prefers-color-scheme: dark)"
-      content="#141519"
+      media="(prefers-color-scheme: light)"
+      content="#f2efe6"
     />
-    <title>Asep Haryana Saputra — formulir inspeksi</title>
+    <title>Asep Haryana Saputra — signal room</title>
     <meta
       name="description"
-      content="Engineer backend dan infrastruktur. Tujuh service yang terdeploy, dan setiap klaimnya bisa dicek."
+      content="Engineer backend dan infrastruktur. Service yang terdeploy, dan setiap klaimnya bisa dicek."
     />
 
     <!-- The server rewrites lang and injects hreflang alternates per request
@@ -23,19 +24,19 @@
     <link rel="alternate" hreflang="en" href="/en" />
 
     <script>
-      // Applies the stored theme before first paint. Without this the class
-      // only lands in a React effect and dark-mode visitors get a full
-      // light-theme flash on every load. Mirrors next-themes' own script.
+      // Applies the stored theme before first paint. The Signal Room is
+      // dark-first; a visitor who explicitly chose light keeps it, and the
+      // toggle writes the choice back to localStorage.
       (function () {
         try {
           var stored = localStorage.getItem("theme");
-          var dark =
-            stored === "dark" ||
-            (!stored &&
-              window.matchMedia("(prefers-color-scheme: dark)").matches);
-          if (dark) document.documentElement.classList.add("dark");
+          if (stored === "light") {
+            document.documentElement.classList.remove("dark");
+          } else {
+            document.documentElement.classList.add("dark");
+          }
         } catch (e) {
-          /* localStorage unavailable — fall back to the light theme */
+          document.documentElement.classList.add("dark");
         }
       })();
     </script>

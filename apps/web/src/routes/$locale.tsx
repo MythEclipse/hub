@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { FormHeader } from "#/components/shell/form-header";
+import { SiteHeader } from "#/components/shell/site-header";
 import { isLocale } from "#/lib/i18n";
 import { I18nProvider } from "#/lib/i18n/context";
 
@@ -24,7 +24,7 @@ function LocaleLayout() {
   const { locale } = Route.useParams();
   return (
     <I18nProvider locale={locale}>
-      <FormHeader />
+      <SiteHeader />
       <Outlet />
     </I18nProvider>
   );

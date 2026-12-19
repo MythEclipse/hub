@@ -6,6 +6,26 @@ export const id = {
     description:
       "Engineer backend dan infrastruktur. Tujuh service yang terdeploy, dan setiap klaimnya bisa dicek.",
   },
+  hero: {
+    statement:
+      "Halaman ini disajikan dari mesin yang sama yang ia ukur. Angka-angkanya langsung, bukan tangkapan layar.",
+    scroll: "Gulir untuk memeriksa",
+  },
+  nav: {
+    work: "Karya",
+    profile: "Profil",
+    access: "Akses",
+    dashboard: "Dasbor",
+  },
+  ticker: [
+    "Backend",
+    "Infrastruktur",
+    "Rust",
+    "TypeScript",
+    "Systemd",
+    "Self-hosted",
+    "Langsung dari host",
+  ],
   form: {
     id: "29-A",
     kind: "Lembar inspeksi service",
@@ -61,6 +81,7 @@ export const id = {
   },
   about: {
     heading: "PROFIL",
+    headline: "Satu orang di satu host, dari skema sampai systemd.",
     p1: "Saya membangun service backend beserta infrastruktur yang menjalankannya: skema basis data, unit systemd, dan jalur deploy yang membawa commit ke server tanpa langkah manual. Stack-nya berganti-ganti dari proyek ke proyek.",
     p2: "Yang saya dapat bukan pengalaman produksi, tapi latihan yang berulang: merancang, memecahkan masalah, lalu menjaga agar tetap hidup.",
     p3: "Saya mulai dari proyek kampus, lalu lanjut membangun sendiri karena mau punya sesuatu yang benar-benar jalan. Kalau ada yang mati di sini, saya tahu penyebabnya karena saya yang mengubahnya.",
@@ -68,6 +89,7 @@ export const id = {
   ledger: {
     count:
       "{n} service yang saya bangun dan jalankan, sebagian besar masih hidup sekarang.",
+    heading: "Dibangun, dirilis, masih jalan.",
     whatItDoes: "Fungsinya",
     whatItDoesHint: "buka",
     whatItDoesClose: "tutup",
@@ -100,5 +122,9 @@ export const id = {
     freeNote:
       "Model `free` adalah kumpulan yang diatur router, jadi kapasitasnya dibagi bersama dan key-nya bisa diganti tanpa pemberitahuan. Endpoint-nya OpenAI-compatible: arahkan klien apa pun ke base URL dan pakai key-nya sebagai bearer token.",
   },
-  footer: { built: "Lembar {id}, dicetak dari infrastruktur yang hidup." },
+  footer: {
+    built: "Lembar {id}, dicetak dari infrastruktur yang hidup.",
+    heading: "Cek mesinnya langsung.",
+    backToTop: "Kembali ke atas",
+  },
 } satisfies Messages;

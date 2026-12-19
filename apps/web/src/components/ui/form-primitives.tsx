@@ -1,16 +1,15 @@
 import { cn } from "#/lib/cn";
 
 /**
- * The test card's atoms.
+ * The Signal Room atoms.
  *
- * A broadcast panel has square corners, hairline rules instead of shadows, and
- * a single hand for its readings. Both surfaces are built from these five, so
- * the world cannot drift between the portfolio and the dashboard: a boundary
- * is a 1px rule, a label is tracked mono uppercase, a figure is tabular mono,
- * the lamp is the only thing that glows, and colour only ever reports a state.
+ * Both surfaces are built from the same five: a label is tracked mono
+ * uppercase, a figure is tabular mono, a boundary is a 1px hairline, the lamp
+ * is the only thing that glows, and colour only ever reports a state. Keeping
+ * them here stops the portfolio and the dashboard drifting into two worlds.
  */
 
-/** A label in the technician's hand. Never a heading, never a sentence. */
+/** A label in the operator's hand. Never a heading, never a sentence. */
 export function FieldLabel({
   children,
   className,
@@ -22,10 +21,10 @@ export function FieldLabel({
 }
 
 /**
- * The form's atom: a label above a value.
+ * The console's atom: a label above a value.
  *
- * Deliberately not a card. A panel in this world is bounded by a rule, so it
- * has no fill, no radius and no shadow.
+ * Deliberately not a card. A panel in this world is bounded by a hairline, so
+ * it has no fill, no radius and no shadow.
  */
 export function Field({
   label,
@@ -39,7 +38,7 @@ export function Field({
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <FieldLabel>{label}</FieldLabel>
-      <div className="reading text-[11px] text-ink">{children}</div>
+      <div className="reading text-[12px] text-ink">{children}</div>
     </div>
   );
 }
@@ -47,9 +46,8 @@ export function Field({
 /**
  * A drawn checkbox mark.
  *
- * Status in this world is a square with a stroke, not a coloured dot and never
- * a unicode glyph — a dot reads as decoration where a tick reads as a
- * technician's decision.
+ * Status is a square with a stroke, never a unicode glyph and never a bare
+ * coloured dot — a tick reads as a technician's decision.
  */
 export function CheckMark({
   state,
@@ -81,7 +79,7 @@ export function CheckMark({
         {state === "fail" && <path d="M2.5 2.5 9.5 9.5M9.5 2.5 2.5 9.5" />}
         {state === "pending" && <path d="M2.5 6h7" />}
       </svg>
-      <span className="font-mono text-[9px] tracking-[0.1em] text-inherit uppercase">
+      <span className="font-mono text-[10px] tracking-[0.12em] text-inherit uppercase">
         {label}
       </span>
     </span>
@@ -89,12 +87,13 @@ export function CheckMark({
 }
 
 /**
- * The one piece of hand presence on the page: a 2px box, set slightly askew,
- * marking the form verified with the time it was checked.
+ * The page's one piece of hand presence: a 2px box, set slightly askew,
+ * marking the reading verified at a time. The askew rotation is set in CSS so
+ * reduced motion keeps the stamp tilted but does not animate it in.
  */
 export function Stamp({ children }: { children: React.ReactNode }) {
   return (
-    <span className="stamp inline-block rotate-[-2.5deg] border-2 border-pass px-3 py-1.5 font-mono text-[10px] font-bold tracking-[0.12em] text-pass uppercase">
+    <span className="stamp border-2 border-pass px-3 py-1.5 font-mono text-[10px] font-bold tracking-[0.12em] text-pass uppercase">
       {children}
     </span>
   );
@@ -105,8 +104,7 @@ export function Stamp({ children }: { children: React.ReactNode }) {
  *
  * Pure decoration — the verdict text beside it carries the meaning — but it is
  * the one element allowed to glow, and its behaviour is the page's heartbeat:
- * healthy burns steady, anything else pulses until it is looked at. Colour
- * comes from the semantic trio, never assigned here.
+ * healthy burns steady, anything else pulses until it is looked at.
  */
 export function Lamp({
   tone,
@@ -132,5 +130,20 @@ export function Lamp({
         className,
       )}
     />
+  );
+}
+
+/** Four registration ticks framing a panel — drawn, not decoration. */
+export function CornerTicks({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn("pointer-events-none absolute inset-0", className)}
+    >
+      <span className="absolute top-0 left-0 h-3 w-3 border-t-2 border-l-2 border-ink" />
+      <span className="absolute top-0 right-0 h-3 w-3 border-t-2 border-r-2 border-ink" />
+      <span className="absolute bottom-0 left-0 h-3 w-3 border-b-2 border-l-2 border-ink" />
+      <span className="absolute right-0 bottom-0 h-3 w-3 border-r-2 border-b-2 border-ink" />
+    </div>
   );
 }

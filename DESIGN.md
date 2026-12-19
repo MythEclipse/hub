@@ -2,105 +2,118 @@
 
 <!-- impeccable:design-schema 1 -->
 
-The Inspection Clipboard Report world. A technician's triplicate
-service-inspection form, printed on a bench.
+The Signal Room. The portfolio is the front panel of a machine that is running
+right now — a night-shift operations console that happens to also be a person's
+portfolio.
 
 ## Physical scene
 
-A field technician prints a service sheet at the start of a shift, fills it in
-with the current readings, stamps it, and signs it. The page is that sheet. It
-is read on an ordinary desk in ordinary light — so it is a **paper-light
-surface by default**, with dark reserved for the stub bar and for a visitor who
-asks for dark explicitly. Nothing glows; paper does not glow.
+A backend engineer opens a console at night. The screen is a deep ink ground,
+a single phosphor-lime trace says the host is alive, and every figure on the
+page is a real reading from the box serving it. Nothing is a mock-up: the
+hero's oscilloscope, the tally and the dashboard are all the same live
+measurement.
+
+Dark is the default; light is the same instrument in daylight — warm paper
+stock, ink type, the same lime accent and semantic trio.
 
 ## Color
 
-| Token            | Light     | Role                                        |
-| ---------------- | --------- | ------------------------------------------- |
-| `--paper`        | `#eceae4` | the ground — warm, slightly grey card stock |
-| `--paper-raised` | `#f4f2ee` | a panel sitting above the ground            |
-| `--ink`          | `#15181c` | primary type, rules, the stub bar           |
-| `--ink-soft`     | `#3a3e44` | secondary type on paper                     |
-| `--ink-faint`    | `#6b6f76` | field labels, metadata                      |
-| `--rule`         | `#c9c6bf` | hairline separators                         |
-| `--rule-soft`    | `#d5d2cb` | inside a table row                          |
-| `--pass`         | `#1f6b3a` | running, verified, up                       |
-| `--fail`         | `#c0392b` | degraded, failed, down                      |
-| `--pending`      | `#9a6b16` | pending, stale, queued                      |
+| Token             | Light     | Dark      | Role                                       |
+| ----------------- | --------- | --------- | ------------------------------------------ |
+| `--paper`         | `#f2efe6` | `#0b0e0c` | the ground                                 |
+| `--paper-raised`  | `#fbf9f3` | `#121712` | a panel sitting above the ground           |
+| `--ink`           | `#11140f` | `#eef2e4` | primary type                               |
+| `--ink-soft`      | `#3a4137` | `#b6beac` | secondary type                             |
+| `--ink-faint`     | `#59614f` | `#8b9485` | field labels, metadata                     |
+| `--rule`          | `#cfc9ba` | `#222a22` | hairline separators                        |
+| `--rule-soft`     | `#e0dacb` | `#181e18` | inside a panel                             |
+| `--pass`          | `#17683a` | `#7fe08b` | running, verified, up                      |
+| `--fail`          | `#ad2c20` | `#ff7d6e` | degraded, failed, down                     |
+| `--pending`       | `#845710` | `#f2c45a` | pending, stale, queued                     |
+| `--accent`        | `#c9f74f` | `#c9f74f` | the live signal — fills, dots, primary CTA |
+| `--accent-ink`    | `#11140f` | `#0b0e0c` | type on the accent                         |
+| `--accent-strong` | `#3d6b00` | `#c9f74f` | accent used as type / rules                |
 
-Dark is one inversion of the same palette, not a second theme: ground
-`#15181c`, panel `#1c1f24`, ink `#eceae4`, rules `#2e3238`. The semantic trio is
-unchanged and keeps its meaning.
+Signal tags (`--color-tag-yellow` … `--color-tag-blue`) are fixed in both
+themes and identify a project row; they are the only other saturated colour on
+the page.
 
 **The rule that carries the world:** colour is a reading, never a decoration.
-Every saturated mark answers exactly one question — running or not, pass or
-fail, present or absent. `--pending` is the only colour allowed on an
-unresolved value. There is no accent colour, because a form has no accent.
+The semantic trio reports state; the lime accent marks what is on air (the live
+lamp, the primary action, the ticker dots, the scroll progress). Every text
+pair clears 4.5:1 on its ground in both themes.
 
 ## Type
 
-Two faces, both self-hosted from the project's own dependency tree.
+Three faces, all self-hosted from the project's own dependency tree.
 
-- **Mono** — every label, figure, index number, timestamp, status mark, and
-  tabular column. This is the form's hand: the technician writes readings.
-- **Sans** — prose only: the about paragraphs and project summaries. Never for
-  a label.
+- **Instrument Serif** — the editorial voice: the name, section headlines, the
+  footer wordmark, the 404. Set large (clamp 2.4–8.6rem), tight leading 0.84–1,
+  italic for the closing word.
+- **Geist** — prose only: the profile paragraphs, project summaries, notes.
+- **Geist Mono** — every label, figure, index, timestamp, status mark and
+  stack chip. Tabular numerals everywhere a number changes on poll.
 
-Scale: display 34/700 for the name on the subject block and the 44/700 form
-mark; section label 10px, `letter-spacing: .16em`, uppercase; body 13/1.5 sans
-at a 65ch measure; table cell 13 mono; field value 10 mono. Body copy never
-drops below 13px — the readers are non-native English speakers evaluating a
-technical claim, so legibility is functional, not decorative.
+Labels are 10px, `letter-spacing: .18em`, uppercase, and only where they name
+a field. Body copy never drops below 12px.
 
-## Form grammar
+## Shape and depth
 
-- **Radius is 0.** A printed sheet has square corners. The only exception is
-  the 1px-radius focus ring.
-- **Separation is by hairline rule**, never by shadow and never by a gap alone.
-  Every panel boundary is a 1px `--rule` line. Depth does not exist in this
-  world; a panel is defined by being _bounded_, not by floating above another.
-- **The stub bar.** A full-height ink column at the left edge, 132px at desktop,
-  carrying the form id, the cycle clock, and nothing else. It is the one region
-  of the page that is allowed to be solid ink.
-- **Verification stamp.** A 2px-bordered box set at `rotate(-2.5deg)`, marking
-  the form verified with the time. It is the page's one piece of hand presence.
+- **Panels are bounded, not floating.** 1px hairline borders, square corners;
+  depth does not exist. Chips and buttons are pills (`rounded-full`), so the
+  shape language has two roles: square for structure, round for controls.
+- **The hero monitor** carries four registration ticks and a canvas
+  oscilloscope; it is the one panel that is allowed to feel like an instrument.
+- **The stamp** is the page's one piece of hand presence: a 2px box set at
+  `rotate(-2.5deg)`, marking a reading verified at a time.
+- **The terminal** frames the published router credentials: title bar, three
+  dots, credential cells, a `$` prompt on the curl example.
 
 ## Layout
 
-Three columns at desktop: stub bar (132px) · subject + countersign (196px) ·
-ledger (fluid). The rule between column two and three is a full-height 1px
-hairline, the same weight as every other rule. At 1024px the subject column
-narrows; at 768px it stacks under the stub bar; at 390px the stub bar becomes a
-single top strip and ledger rows stack name over mechanism.
+One max-width container (1320px) with a fluid gutter (`px-5` → `px-8`).
+Sections are separated by full-width hairlines, not cards.
 
-Vertical rhythm is a single 8px scale. More space above a heading than below it,
-always.
+1. **Header** — form number, nav, live verdict, clock, theme toggle; hides on
+   scroll down and returns on scroll up.
+2. **Hero** — 7:5 split: masked serif name + statement + countersign (lime
+   primary pill, then a row of underlined mono contact links) on the left,
+   live monitor on the right, faint hairline grid behind.
+3. **Ticker** — the background hum.
+4. **Work ledger** — a grid on small screens and under reduced motion; on a
+   wide screen with motion allowed, GSAP pins the stage while the track rides
+   horizontally, with a lime progress line.
+5. **Access** — the terminal with base URL, model, key and curl example.
+6. **Profile** — label gutter + serif headline + two-column prose.
+7. **Footer CTA** — the big serif action, stamp, back-to-top, and a clipped
+   oversized wordmark.
 
 ## Motion
 
-The form fills itself in. On first paint the sheet prints (a 240ms ink-bleed
-on the rules, then content). Afterwards, **one authored moment**: every 15 s
-poll re-fills the reading cells in place — the figures cross-fade, the status
-marks tick, and the verification stamp re-sets with a 180ms rotate-and-settle.
-No card lifts on hover, no gradient shift, no parallax. A form is not a poster.
+One idea, held: **the console boots, then the work ledger rides a horizontal
+track while the page holds.**
 
-Every animation is inside `@media (prefers-reduced-motion: reduce)`. There is
-no `motion/react` stagger vocabulary in this world; the form does not cascade.
+- Boot (GSAP timeline, ~1.5s): kicker fades, the three name lines lift out of
+  their masks, statement and actions rise, the monitor clips open and its
+  contents settle.
+- The oscilloscope draws a live trace while visible; it pauses off-screen.
+- The ledger pins and scrubs horizontally on `min-width: 1024px` with motion
+  allowed; a lime progress line fills with scroll.
+- Section headlines arrive once on scroll (three moments only — not every
+  block).
+- Dashboard: head, tiles and service rows deal in on load; readings fill on
+  the 15s poll.
+- The ticker loops with CSS; hover pauses it.
 
-## Components
-
-- **Ledger row** — index · name · mechanism · status marks · figure. Hairline
-  bottom. Hover darkens the row by one ink step; nothing moves.
-- **Field** — a label above a value, the form's atom. Used for countersign, node
-  resources, and every reading.
-- **Stamp** — the verification box. One per page, bottom-right of the ledger.
-- **Checkbox mark** — a drawn square with a stroke, used for the per-project
-  status trio. Never a unicode glyph.
+Every animation is gated by `prefers-reduced-motion: no-preference` (GSAP
+`matchMedia` + the CSS gate). With reduced motion the finished static layout
+reads in full: no pin, no hidden content, the stamp stays askew, the ticker
+stops.
 
 ## What this world refuses
 
-No shadows at any blur. No rounded corners above 1px. No gradients. No glass or
-backdrop blur. No card grid of equal icon-plus-heading-plus-text. No
-centre-over-cards hero. No accent colour. No sparkle, glow, or neon. Every one
-of those is the previous world's vocabulary, and the previous world is the
-anti-reference.
+No soft drop shadows. No gradient headline. No glowing blobs. No frosted glass
+cards. No equal card grid of icon-plus-heading-plus-text. No purple-to-blue
+gradient. No accent colour used as decoration: lime means live, the trio means
+state, tags mean project identity.

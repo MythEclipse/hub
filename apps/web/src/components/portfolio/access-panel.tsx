@@ -29,35 +29,50 @@ export function AccessPanel({
   if (!access) return null;
 
   return (
-    <section className="mt-12">
-      <div className="max-w-[62ch]">
-        <FieldLabel>{t.access.heading}</FieldLabel>
-        <p className="mt-2 text-[12px] leading-[1.6] text-ink-soft">
-          {t.access.note}
-        </p>
-      </div>
+    <section id="access" className="border-b border-rule py-20">
+      <div className="mx-auto max-w-[1320px] px-5 sm:px-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[200px_minmax(0,1fr)]">
+          <div>
+            <FieldLabel>{t.access.heading}</FieldLabel>
+          </div>
+          <div className="min-w-0">
+            <p className="max-w-[58ch] text-[15px] leading-[1.6] text-ink-soft">
+              {t.access.note}
+            </p>
 
-      <div className="mt-5 h-px w-full bg-ink" />
+            <div className="terminal mt-7">
+              <div className="terminal__bar">
+                <span className="flex items-center gap-1.5">
+                  <span className="terminal__dot bg-accent" />
+                  <span className="terminal__dot" />
+                  <span className="terminal__dot" />
+                </span>
+                <span className="field-label">
+                  {t.access.example.toLowerCase()}
+                </span>
+                <CopyButton text={access.curl} />
+              </div>
 
-      <dl className="grid grid-cols-1 gap-px bg-rule sm:grid-cols-3">
-        <Value label={t.access.baseUrl} value={access.baseUrl} />
-        <Value label={t.access.model} value={access.model} />
-        <Value label={t.access.apiKey} value={access.apiKey} masked />
-      </dl>
+              <dl className="grid grid-cols-1 gap-px border-b border-rule bg-rule sm:grid-cols-3">
+                <Value label={t.access.baseUrl} value={access.baseUrl} />
+                <Value label={t.access.model} value={access.model} />
+                <Value label={t.access.apiKey} value={access.apiKey} masked />
+              </dl>
 
-      <div className="mt-6">
-        <div className="flex items-center justify-between gap-3">
-          <FieldLabel>{t.access.example}</FieldLabel>
-          <CopyButton text={access.curl} />
+              <pre className="overflow-x-auto bg-paper px-4 py-4 font-mono text-[11px] leading-[1.75] text-ink">
+                <code>
+                  <span className="text-accent-strong select-none">$ </span>
+                  {access.curl}
+                </code>
+              </pre>
+            </div>
+
+            <p className="mt-4 max-w-[68ch] text-[12px] leading-[1.6] text-ink-faint">
+              {t.access.freeNote}
+            </p>
+          </div>
         </div>
-        <pre className="mt-2 overflow-x-auto border border-rule bg-paper-raised px-4 py-3 font-mono text-[11px] leading-[1.7] text-ink">
-          <code>{access.curl}</code>
-        </pre>
       </div>
-
-      <p className="mt-4 max-w-[68ch] text-[11px] leading-[1.6] text-ink-faint">
-        {t.access.freeNote}
-      </p>
     </section>
   );
 }
@@ -121,12 +136,12 @@ function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={copy}
-      className="inline-flex cursor-pointer items-center gap-1.5 border border-rule px-2.5 py-1 font-mono text-[9px] tracking-[0.1em] text-ink-faint uppercase transition-colors hover:border-ink hover:text-ink"
+      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-rule px-2.5 py-1 font-mono text-[10px] tracking-[0.1em] text-ink-faint uppercase transition-colors hover:border-ink hover:text-ink"
     >
       {copied ? (
-        <Check size={10} aria-hidden />
+        <Check size={10} aria-hidden="true" />
       ) : (
-        <Copy size={10} aria-hidden />
+        <Copy size={10} aria-hidden="true" />
       )}
       {copied ? t.actions.copied : t.actions.copy}
     </button>
