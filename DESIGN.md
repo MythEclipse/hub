@@ -111,6 +111,28 @@ Every animation is gated by `prefers-reduced-motion: no-preference` (GSAP
 reads in full: no pin, no hidden content, the stamp stays askew, the ticker
 stops.
 
+## Brand & Pixel Assets
+
+The Signal Room pairs its editorial serif and mono typography with a cohesive
+**16-bit pixelated instrument** mark suite generated deterministically by
+`scripts/generate-brand-assets.py` (integer-scaled via `Image.NEAREST`, rendered
+with `.pixel-art`):
+
+- **Crest (`BrandLogo`):** `/brand/logo-mark.png` (32×32 scaled 4×) — CRT bezel,
+  phosphor-lime `AH` monogram, live `#7fe08b` LED, corner registration ticks.
+  Matches `/favicon.svg`, `/favicon-16x16.png`, `/favicon-32x32.png`,
+  `/favicon.ico`, `/apple-touch-icon.png`, and the PWA icons.
+- **Console sprite (`BrandConsoleBadge`):** `/brand/console-badge.png` — mini
+  CRT oscilloscope paired with a 3-blade server rack used in the hero monitor
+  and dashboard header.
+- **404 CRT (`/brand/not-found-crt.png`):** retro monitor with static snow,
+  bold pixel `404`, and a `#ff7d6e` `NO SIGNAL` bar.
+- **Oscilloscope (`SignalScope`):** quantized to crisp `3px` pixel blocks with a
+  dotted baseline and leading cursor pixel.
+- **Social cards (`/og/og-{id,en}.png`, `/og/og-dashboard-{id,en}.png`):**
+  1200×630 (400×210 native pixel canvas scaled 3×) with embedded 5×7 bitmap
+  typography, live host workstation art, and Signal Room stack tags.
+
 ## What this world refuses
 
 No soft drop shadows. No gradient headline. No glowing blobs. No frosted glass

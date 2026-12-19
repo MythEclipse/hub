@@ -18,7 +18,12 @@ export function isLocale(value: string): value is Locale {
  * change in exactly one place.
  */
 export interface Messages {
-  meta: { title: string; description: string };
+  meta: {
+    title: string;
+    description: string;
+    dashboardTitle: string;
+    dashboardDescription: string;
+  };
   hero: {
     statement: string;
     scroll: string;
@@ -28,6 +33,7 @@ export interface Messages {
     profile: string;
     access: string;
     dashboard: string;
+    switchLocale: string;
   };
   /** The background ticker strip — one short word per item. */
   ticker: readonly string[];

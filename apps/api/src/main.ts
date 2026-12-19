@@ -15,6 +15,7 @@ import { createPrometheusClient } from "./infrastructure/prometheus/prometheus-c
 import { createSystemdInspector } from "./infrastructure/systemd/systemd-inspector.ts";
 import {
   resolveLocale,
+  resolvePublicOrigin,
   withLocaleHead,
 } from "./presentation/http/locale-head.ts";
 import { buildContext } from "./presentation/orpc/context.ts";
@@ -156,11 +157,13 @@ if (distPath && spaReady && indexHtml) {
       // alternates only need to be absolute for crawlers, and the host the
       // visitor actually reached is more correct than one baked into an env var.
       const url = new URL(c.req.url);
+      const origin = resolvePublicOrigin(url, c.req.raw.headers);
       return new Response(
         withLocaleHead(
           body,
           resolveLocale(url.pathname, c.req.header("accept-language") ?? null),
-          url.origin,
+          origin,
+          url.pathname,
         ),
         { headers: { "content-type": "text/html; charset=utf-8" } },
       );
@@ -187,9 +190,16 @@ function contentTypeFor(filePath: string): string {
   if (filePath.endsWith(".css")) return "text/css";
   if (filePath.endsWith(".svg")) return "image/svg+xml";
   if (filePath.endsWith(".json")) return "application/json";
+  if (filePath.endsWith(".webmanifest"))
+    return "application/manifest+json; charset=utf-8";
+  if (filePath.endsWith(".xml")) return "application/xml; charset=utf-8";
+  if (filePath.endsWith(".txt")) return "text/plain; charset=utf-8";
   if (filePath.endsWith(".woff2")) return "font/woff2";
   if (filePath.endsWith(".woff")) return "font/woff";
   if (filePath.endsWith(".png")) return "image/png";
+  if (filePath.endsWith(".webp")) return "image/webp";
+  if (filePath.endsWith(".jpg") || filePath.endsWith(".jpeg"))
+    return "image/jpeg";
   if (filePath.endsWith(".ico")) return "image/x-icon";
   return "application/octet-stream";
 }

@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "@tanstack/react-router";
 import { ArrowUpRight, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
+import { BrandLogo } from "#/components/ui/brand-logo";
 import { Lamp } from "#/components/ui/form-primitives";
 import { countDegraded } from "#/lib/dashboard/format";
 import { sheetVerdict } from "#/lib/dashboard/verdict";
@@ -30,9 +32,14 @@ const TONE_CLASS = {
 export function SiteHeader() {
   const { t, locale } = useI18n();
   const localePath = useLocalePath();
+  const { pathname } = useLocation();
   const { theme, setTheme } = useTheme();
   const [time, setTime] = useState("");
   const headerRef = useRef<HTMLElement>(null);
+
+  const otherLocale = locale === "id" ? "en" : "id";
+  const subpath = pathname.replace(/^\/(id|en)(?=\/|$)/, "") || "";
+  const switchHref = `/${otherLocale}${subpath}`;
 
   // Same query key as the hero and the ledger: one interval costs one request
   // rather than two independent pollers.
@@ -116,9 +123,7 @@ export function SiteHeader() {
           href={localePath("/")}
           className="flex items-center gap-3 no-underline"
         >
-          <span className="grid size-8 place-items-center rounded-full bg-accent font-mono text-[10px] font-bold tracking-[0.04em] text-accent-ink">
-            AH
-          </span>
+          <BrandLogo size={36} className="border border-rule" />
           <span className="flex flex-col leading-tight">
             <span className="font-mono text-[11px] font-bold tracking-[0.12em] text-ink">
               {t.form.id}
@@ -164,6 +169,15 @@ export function SiteHeader() {
           <span className="reading hidden text-[11px] text-ink-faint tabular-nums sm:inline">
             {time}
           </span>
+          <a
+            href={switchHref}
+            hrefLang={otherLocale}
+            aria-label={t.nav.switchLocale}
+            title={t.nav.switchLocale}
+            className="inline-flex h-9 items-center rounded-full border border-rule px-2.5 font-mono text-[10px] font-bold tracking-[0.1em] text-ink uppercase transition-colors hover:border-ink hover:bg-paper-raised"
+          >
+            {otherLocale}
+          </a>
           <button
             type="button"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}

@@ -49,22 +49,21 @@ export function SignalScope({
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
 
-      // Hairline baseline: the reference the signal is read against.
-      ctx.globalAlpha = 0.22;
-      ctx.strokeStyle = getComputedStyle(canvas).color;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, height / 2);
-      ctx.lineTo(width, height / 2);
-      ctx.stroke();
+      const color = getComputedStyle(canvas).color;
+      const step = 3;
+      const midY = Math.round(height / 2 / step) * step;
+
+      // Dotted pixel baseline: the reference the signal is read against.
+      ctx.globalAlpha = 0.28;
+      ctx.fillStyle = color;
+      for (let x = 0; x < width; x += step * 2) {
+        ctx.fillRect(x, midY, step, Math.max(1, step - 1));
+      }
       ctx.globalAlpha = 1;
 
-      ctx.lineWidth = 1.5;
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-
       const amp = height * 0.28;
-      for (let x = 0; x <= width; x += 2) {
+      let prevY = midY;
+      for (let x = 0; x <= width; x += step) {
         const u = x / width;
         // A wave that starts quiet at the edges and carries a slow beat.
         const envelope = Math.sin(Math.PI * u) ** 0.6;
@@ -72,11 +71,28 @@ export function SignalScope({
           Math.sin(u * Math.PI * 7 + phase) * 0.62 +
           Math.sin(u * Math.PI * 13 - phase * 0.7) * 0.26 +
           Math.sin(u * Math.PI * 3 + phase * 0.4) * 0.12;
-        const y = height / 2 + carrier * amp * envelope;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        const y =
+          Math.round((height / 2 + carrier * amp * envelope) / step) * step;
+
+        const lo = Math.min(prevY, y);
+        const hi = Math.max(prevY, y);
+        for (let yy = lo; yy <= hi; yy += step) {
+          ctx.fillRect(x, yy, step, step);
+        }
+        prevY = y;
       }
-      ctx.stroke();
+
+      // Bright leading pixel cursor at the active edge of the trace.
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = "var(--accent, #c9f74f)";
+      if (ctx.fillStyle.startsWith("var")) ctx.fillStyle = color;
+      ctx.fillRect(
+        Math.floor(width / step) * step - step,
+        prevY - 1,
+        step,
+        step + 2,
+      );
+      ctx.globalAlpha = 1;
     };
 
     const loop = () => {

@@ -418,6 +418,19 @@
   background: var(--ink-faint);
 }
 
+/* ── Pixelated brand surfaces ──────────────────────────────────
+   Enforces nearest-neighbor scaling on all 16-bit brand sprites and icons
+   so edges stay razor-sharp on retina displays. */
+
+.pixel-art {
+  image-rendering: pixelated;
+}
+
+.pixel-frame {
+  border: 1px solid var(--rule);
+  background: var(--paper-raised);
+}
+
 /* ── Reduced motion ───────────────────────────────────────────
    The console still boots and the ledger still lists; they simply arrive
    instantly. `!important` is deliberate and load-bearing here: this block

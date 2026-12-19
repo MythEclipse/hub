@@ -11,6 +11,7 @@ import { type CSSProperties, useRef } from "react";
 import { Marquee } from "#/components/motion/marquee";
 import { SignalScope } from "#/components/motion/signal-scope";
 import { AccessPanel } from "#/components/portfolio/access-panel";
+import { BrandConsoleBadge, BrandLogo } from "#/components/ui/brand-logo";
 import {
   CheckMark,
   CornerTicks,
@@ -320,7 +321,10 @@ export function PortfolioSheet() {
             <div className="hero-panel relative w-full border border-rule bg-paper-raised p-6 sm:p-7">
               <CornerTicks />
               <div className="flex items-center justify-between gap-3">
-                <FieldLabel>{t.subject.overall}</FieldLabel>
+                <div className="flex items-center gap-3">
+                  <BrandConsoleBadge width={44} height={31} />
+                  <FieldLabel>{t.subject.overall}</FieldLabel>
+                </div>
                 <span className="reading text-[10px] text-ink-faint">
                   {checkedAt}
                 </span>
@@ -527,7 +531,8 @@ export function PortfolioSheet() {
           </div>
 
           <div className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-6">
-            <p className="field-label">
+            <p className="field-label flex items-center gap-2.5">
+              <BrandLogo size={20} className="border border-rule" />
               {interpolate(t.footer.built, { id: t.form.id })}
             </p>
             <p className="field-label">

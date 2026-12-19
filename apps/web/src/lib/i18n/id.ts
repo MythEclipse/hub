@@ -2,9 +2,12 @@ import type { Messages } from "./types";
 
 export const id = {
   meta: {
-    title: "Asep Haryana Saputra — formulir inspeksi",
+    title: "Asep Haryana Saputra — Signal Room",
     description:
-      "Engineer backend dan infrastruktur. Tujuh service yang terdeploy, dan setiap klaimnya bisa dicek.",
+      "Engineer backend dan infrastruktur. Portofolio yang didukung telemetri host langsung, dan setiap klaimnya bisa dicek.",
+    dashboardTitle: "Infrastruktur Langsung — Signal Room",
+    dashboardDescription:
+      "Monitor systemd, Prometheus, dan router LLM secara langsung dari host1760805970.",
   },
   hero: {
     statement:
@@ -16,6 +19,7 @@ export const id = {
     profile: "Profil",
     access: "Akses",
     dashboard: "Dasbor",
+    switchLocale: "Switch to English",
   },
   ticker: [
     "Backend",

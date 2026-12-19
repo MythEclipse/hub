@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { useRef } from "react";
 import { SignalScope } from "#/components/motion/signal-scope";
+import { BrandConsoleBadge, BrandLogo } from "#/components/ui/brand-logo";
 import { FieldLabel, Lamp, Stamp } from "#/components/ui/form-primitives";
 import {
   countDegraded,
@@ -97,7 +98,10 @@ export function InspectionSheet() {
       {/* ── Sheet head ──────────────────────────────────────────── */}
       <div className="dash-head flex flex-wrap items-end justify-between gap-6">
         <div>
-          <FieldLabel>{t.subject.label}</FieldLabel>
+          <div className="flex items-center gap-3">
+            <BrandConsoleBadge width={48} height={34} />
+            <FieldLabel>{t.subject.label}</FieldLabel>
+          </div>
           <h1 className="mt-2 font-display text-[clamp(2.6rem,6vw,4.6rem)] leading-[0.95] tracking-[-0.02em]">
             {t.dashboard.title}
           </h1>
@@ -260,7 +264,8 @@ export function InspectionSheet() {
       </section>
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-6">
-        <p className="field-label">
+        <p className="field-label flex items-center gap-2.5">
+          <BrandLogo size={20} className="border border-rule" />
           {interpolate(t.footer.built, { id: t.form.id })}
         </p>
         <p className="field-label">
