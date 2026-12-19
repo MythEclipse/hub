@@ -136,7 +136,10 @@ if (distPath && spaReady && indexHtml) {
       statSync(filePath).isFile()
     ) {
       return new Response(await readFile(filePath), {
-        headers: { "content-type": contentTypeFor(filePath) },
+        headers: {
+          "content-type": contentTypeFor(filePath),
+          "cache-control": cacheControlFor(relative),
+        },
       });
     }
 
@@ -182,6 +185,13 @@ if (distPath && spaReady && indexHtml) {
       503,
     ),
   );
+}
+
+function cacheControlFor(relativePath: string): string {
+  if (relativePath.startsWith("assets/")) {
+    return "public, max-age=31536000, immutable";
+  }
+  return "public, max-age=300, must-revalidate";
 }
 
 function contentTypeFor(filePath: string): string {
