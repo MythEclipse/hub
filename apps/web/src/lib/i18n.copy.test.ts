@@ -30,8 +30,9 @@ describe("profile copy", () => {
    */
   it("keeps the profile free of project names", () => {
     for (const p of projects) {
-      // ZeaVis Edu also appears as "ZeaVis Edu — ..." in some titles; match
-      // the leading identifier so a rename is still caught.
+      // A name like "GMW — Guild Moderation Watcher" appears as "GMW — ..."
+      // in some titles; match the leading identifier so a rename is still
+      // caught.
       const identifier = p.name.split(/[—\s]/)[0]?.trim();
       if (!identifier || identifier.length < 4) continue;
       for (const locale of LOCALES) {
