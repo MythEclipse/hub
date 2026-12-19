@@ -1,3 +1,10 @@
+# [1.4.0](https://github.com/MythEclipse/hub/compare/v1.3.1...v1.4.0) (2026-12-19)
+
+
+### Features
+
+* **portfolio:** replace ZeaVis Edu with GitFerrum ([7fbc05f](https://github.com/MythEclipse/hub/commit/7fbc05f7efb346c56365bebd4ff595eabcfb082a))
+
 ## [1.3.1](https://github.com/MythEclipse/hub/compare/v1.3.0...v1.3.1) (2026-12-18)
 
 # [1.3.0](https://github.com/MythEclipse/hub/compare/v1.2.1...v1.3.0) (2026-12-15)
