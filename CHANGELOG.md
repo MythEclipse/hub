@@ -1,3 +1,10 @@
+## Unreleased
+
+
+### Features
+
+* migrate hub to a Laravel for Rust application with Inertia + React pages, porting the dashboard, SEO, tests, Docker and deploy configuration
+
 ## [1.6.2](https://github.com/MythEclipse/hub/compare/v1.6.1...v1.6.2) (2026-12-21)
 
 ## [1.6.1](https://github.com/MythEclipse/hub/compare/v1.6.0...v1.6.1) (2026-12-19)
