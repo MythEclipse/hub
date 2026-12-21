@@ -94,7 +94,7 @@ rollback() {
 }
 
 on_error() {
-  local rc="$1" line="$2"
+  local rc=$? line="$1"
   log "step failed at line $line (exit $rc)"
   if [ "$ACTIVATED" = "1" ]; then
     rollback
@@ -158,6 +158,10 @@ fi
 (
   cd "$RELEASE_DIR"
   unset NODE_ENV
+  # /tmp is a small tmpfs on this host and shared with other services; keep
+  # compiler and npm scratch files on the release disk instead.
+  export TMPDIR="$RELEASE_DIR/.tmp"
+  mkdir -p "$TMPDIR"
   log "npm ci"
   npm ci
   log "npm run build"
@@ -166,6 +170,7 @@ fi
   cargo build --release --locked
   mkdir -p bin
   cp target/release/hub bin/hub
+  rm -rf target node_modules "$TMPDIR"
 )
 
 # Assert the real entrypoints, not just the dist directories: a partial build
