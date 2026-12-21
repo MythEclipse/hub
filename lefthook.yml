@@ -1,0 +1,28 @@
+# Git hooks for hub — lefthook.
+#
+# One Rust crate at the repository root and Inertia pages under resources/js,
+# built by Vite from the same root package.json. Each hook names the toolchain
+# it actually gates.
+#
+# The version bump belongs to semantic-release on main (scripts/bump-version.mjs
+# syncs package.json, Cargo.toml and Cargo.lock there), so pre-push only gates
+# correctness and never commits.
+
+pre-commit:
+  commands:
+    rustfmt:
+      glob: "*.rs"
+      run: cargo fmt -- --check || cargo fmt
+      stage_fixed: true
+
+    typescript:
+      glob: "*.{ts,tsx}"
+      run: npx tsc --noEmit
+
+pre-push:
+  commands:
+    typecheck:
+      run: cargo check --all-targets
+
+    frontend:
+      run: npm run check && npm run types:check && npm run test

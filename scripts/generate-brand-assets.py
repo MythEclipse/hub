@@ -3,7 +3,7 @@
 
 Generates crisp, integer-scaled (Image.NEAREST) pixel-art favicons, app icons,
 UI sprites, and localized Open Graph cards strictly using the Signal Room
-palette defined in apps/web/src/styles.css.
+palette defined in resources/css/app.css.
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-PUBLIC = ROOT / "apps" / "web" / "public"
+PUBLIC = ROOT / "public"
 BRAND = PUBLIC / "brand"
 OG = PUBLIC / "og"
 

@@ -36,24 +36,19 @@
       }
     ],
     [
+      "@semantic-release/exec",
+      {
+        "prepareCmd": "node scripts/bump-version.mjs ${nextRelease.version}",
+        "successCmd": "echo \"version=${nextRelease.version}\" >> \"$GITHUB_OUTPUT\""
+      }
+    ],
+    [
       "@semantic-release/git",
       {
-        "assets": [
-          "CHANGELOG.md",
-          "package.json",
-          "Cargo.toml",
-          "Cargo.lock",
-          "flake.nix"
-        ],
+        "assets": ["CHANGELOG.md", "package.json", "Cargo.toml", "Cargo.lock", "flake.nix"],
         "message": "chore(release): ${nextRelease.version}"
       }
     ],
-    "@semantic-release/github",
-    [
-      "@semantic-release/exec",
-      {
-        "successCmd": "echo \"version=${nextRelease.version}\" >> \"$GITHUB_OUTPUT\""
-      }
-    ]
+    "@semantic-release/github"
   ]
 }
