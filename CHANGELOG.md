@@ -22,6 +22,11 @@
 
 * bind the Vite dev server to 127.0.0.1:5173 and name the package so npm install keeps package-lock.json stable
 
+
+### Bug Fixes
+
+* sync package-lock.json version in bump-version.mjs
+
 ## [1.6.2](https://github.com/MythEclipse/hub/compare/v1.6.1...v1.6.2) (2026-12-21)
 
 ## [1.6.1](https://github.com/MythEclipse/hub/compare/v1.6.0...v1.6.1) (2026-12-19)
