@@ -31,13 +31,13 @@
   "devDependencies": {
     "@orpc/server": "1.17.4",
     "@tailwindcss/vite": "4.3.5",
-    "@tanstack/react-query-devtools": "5.108.7",
+    "@tanstack/react-query-devtools": "5.108.8",
     "@tanstack/router-plugin": "1.170.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "6.3.1",
     "tailwindcss": "^4",
-    "typescript": "7.0.2",
-    "vite": "8.4.2"
+    "typescript": "7.1.2",
+    "vite": "8.4.4"
   }
 }
