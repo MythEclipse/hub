@@ -1,3 +1,10 @@
+## [1.7.3](https://github.com/MythEclipse/hub/compare/v1.7.2...v1.7.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* **ci:** build frontend before rust tests and install unit on deploy ([#27](https://github.com/MythEclipse/hub/issues/27)) ([2b1b587](https://github.com/MythEclipse/hub/commit/2b1b587a3cf249297548fd2cca9a5bf87926908e))
+
 ## [1.7.2](https://github.com/MythEclipse/hub/compare/v1.7.1...v1.7.2) (2026-12-21)
 
 
