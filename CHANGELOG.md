@@ -1,9 +1,70 @@
+## [1.7.5](https://github.com/MythEclipse/hub/compare/v1.7.4...v1.7.5) (2026-12-21)
+
+
+### Bug Fixes
+
+* **web:** stop requesting a missing per-page Vite entry ([#29](https://github.com/MythEclipse/hub/issues/29)) ([47cf28b](https://github.com/MythEclipse/hub/commit/47cf28b55fe018246309359fcc0c54a3238f3604))
+
+## [1.7.4](https://github.com/MythEclipse/hub/compare/v1.7.3...v1.7.4) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deploy:** keep build scratch on disk and fix error trap ([#28](https://github.com/MythEclipse/hub/issues/28)) ([3d3cb33](https://github.com/MythEclipse/hub/commit/3d3cb330af307c7fbc0712ae135ece09a5f11370))
+
+## [1.7.3](https://github.com/MythEclipse/hub/compare/v1.7.2...v1.7.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* **ci:** build frontend before rust tests and install unit on deploy ([#27](https://github.com/MythEclipse/hub/issues/27)) ([2b1b587](https://github.com/MythEclipse/hub/commit/2b1b587a3cf249297548fd2cca9a5bf87926908e))
+
+## [1.7.2](https://github.com/MythEclipse/hub/compare/v1.7.1...v1.7.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* include package-lock.json in release assets ([#26](https://github.com/MythEclipse/hub/issues/26)) ([56da87e](https://github.com/MythEclipse/hub/commit/56da87ea152630bf5e794b714a3149338e7ffb25))
+
+## [1.7.1](https://github.com/MythEclipse/hub/compare/v1.7.0...v1.7.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* sync package-lock.json version in bump-version.mjs ([#25](https://github.com/MythEclipse/hub/issues/25)) ([950d70b](https://github.com/MythEclipse/hub/commit/950d70b6397300ca5505c575b208d88aaa96aa46))
+
+# [1.7.0](https://github.com/MythEclipse/hub/compare/v1.6.2...v1.7.0) (2026-12-21)
+
+
+### Bug Fixes
+
+* bind Vite to loopback and set package name ([#22](https://github.com/MythEclipse/hub/issues/22)) ([e13b756](https://github.com/MythEclipse/hub/commit/e13b7564dd97d92551c3c383789501f855afd94b))
+
+
+### Features
+
+* migrate hub to Laravel for Rust ([#19](https://github.com/MythEclipse/hub/issues/19)) ([553e124](https://github.com/MythEclipse/hub/commit/553e1240d4f5c1a5588f1cfcc14b6e15462fc643))
+
 ## Unreleased
 
 
 ### Features
 
 * migrate hub to a Laravel for Rust application with Inertia + React pages, porting the dashboard, SEO, tests, Docker and deploy configuration
+
+
+### Bug Fixes
+
+* bind the Vite dev server to 127.0.0.1:5173 and name the package so npm install keeps package-lock.json stable
+
+
+### Bug Fixes
+
+* sync package-lock.json version in bump-version.mjs
+* include package-lock.json in semantic-release commit assets
+* build frontend assets before Rust tests in CI and deploy workflows, and install deploy/hub.service during deploy
+* use the release directory as TMPDIR during deploy builds and fix the deploy error trap
+* load only the app Vite entry in the layout to stop missing per-page manifest warnings
 
 ## [1.6.2](https://github.com/MythEclipse/hub/compare/v1.6.1...v1.6.2) (2026-12-21)
 

@@ -182,7 +182,7 @@ The commit prefix decides the version bump — nobody types a version number:
 
 A release publishes a tag, a GitHub Release and the changelog. Before committing,
 `@semantic-release/exec` runs `node scripts/bump-version.mjs <version>`, which
-writes the same version into `package.json`, `Cargo.toml` and `Cargo.lock` so the
+writes the same version into `package.json`, `package-lock.json`, `Cargo.toml` and `Cargo.lock` so the
 release tag, npm manifest and Rust crate can never disagree. The same workflow
 then builds and pushes one container image per service to GHCR at exactly that
 version, so an image tag always matches a git tag:

@@ -42,6 +42,9 @@ jobs:
       - name: Frontend tests
         run: npm test
 
+      - name: Build frontend
+        run: npm run build
+
       - name: Rust format
         run: cargo fmt --check
 
@@ -49,7 +52,7 @@ jobs:
         run: cargo clippy --all-targets -- -D warnings
 
       - name: Rust tests
-        run: cargo test
+        run: cargo test --locked
 
       - name: Release prune cap
         # The prune block lives in bash, not in the type system, so node:test
@@ -57,9 +60,6 @@ jobs:
         # `current` points at the OLDEST release — the case whose broken guard
         # would have pruned the running release.
         run: bash scripts/tests/prune-release-cap.sh
-
-      - name: Build frontend
-        run: npm run build
 
       - name: Build release binary
         run: cargo build --release --locked

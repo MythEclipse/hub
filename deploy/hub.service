@@ -11,16 +11,18 @@ Group=hub
 # The symlink, not a pinned release path: the deploy flips
 # /opt/hub/current atomically, so binary, views and static assets swap together.
 WorkingDirectory=/opt/hub/current
-# Runtime env (APP_KEY, PROMETHEUS_URL, LLM_ROUTER_*, ...) comes from Bitwarden
-# Secrets Manager via the bws-exec wrapper — keys are stored as hub_<NAME> and
-# the hub_ prefix is stripped to form the variable name. There is deliberately
-# no EnvironmentFile= line: systemd loads those BEFORE ExecStartPre runs, which
-# is exactly the ordering problem the wrapper exists to solve.
+# Runtime env comes from Bitwarden Secrets Manager via the bws-exec wrapper —
+# keys are stored as hub_<NAME> and the hub_ prefix is stripped to form the
+# variable name. There is deliberately no EnvironmentFile= line: systemd loads
+# those BEFORE ExecStartPre runs, which is exactly the ordering problem the
+# wrapper exists to solve. The old deployment stored hub_web_dist_path in BWS;
+# unset it after bws-exec so readiness follows public/build instead of the
+# retired SPA directory.
 Environment=APP_ENV=production
 Environment=APP_BASE_PATH=/opt/hub/current
 Environment=SERVER_HOST=127.0.0.1
 Environment=SERVER_PORT=4003
-ExecStart=/usr/local/bin/bws-exec hub /opt/hub/current/bin/hub
+ExecStart=/usr/local/bin/bws-exec hub /usr/bin/env -u WEB_DIST_PATH /opt/hub/current/bin/hub
 Restart=on-failure
 RestartSec=3
 LimitNOFILE=65536
