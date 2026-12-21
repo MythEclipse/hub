@@ -1,4 +1,6 @@
 {
+  "name": "hub",
+  "version": "1.7.5",
   "private": true,
   "type": "module",
   "scripts": {
