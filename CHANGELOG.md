@@ -41,6 +41,7 @@
 
 * sync package-lock.json version in bump-version.mjs
 * include package-lock.json in semantic-release commit assets
+* build frontend assets before Rust tests in CI and deploy workflows, and install deploy/hub.service during deploy
 
 ## [1.6.2](https://github.com/MythEclipse/hub/compare/v1.6.1...v1.6.2) (2026-12-21)
 
