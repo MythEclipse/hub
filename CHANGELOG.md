@@ -1,3 +1,10 @@
+## [1.7.4](https://github.com/MythEclipse/hub/compare/v1.7.3...v1.7.4) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deploy:** keep build scratch on disk and fix error trap ([#28](https://github.com/MythEclipse/hub/issues/28)) ([3d3cb33](https://github.com/MythEclipse/hub/commit/3d3cb330af307c7fbc0712ae135ece09a5f11370))
+
 ## [1.7.3](https://github.com/MythEclipse/hub/compare/v1.7.2...v1.7.3) (2026-12-21)
 
 
