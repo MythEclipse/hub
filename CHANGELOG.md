@@ -1,3 +1,10 @@
+## [1.7.5](https://github.com/MythEclipse/hub/compare/v1.7.4...v1.7.5) (2026-12-21)
+
+
+### Bug Fixes
+
+* **web:** stop requesting a missing per-page Vite entry ([#29](https://github.com/MythEclipse/hub/issues/29)) ([47cf28b](https://github.com/MythEclipse/hub/commit/47cf28b55fe018246309359fcc0c54a3238f3604))
+
 ## [1.7.4](https://github.com/MythEclipse/hub/compare/v1.7.3...v1.7.4) (2026-12-21)
 
 
