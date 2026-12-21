@@ -1,3 +1,15 @@
+# [1.7.0](https://github.com/MythEclipse/hub/compare/v1.6.2...v1.7.0) (2026-12-21)
+
+
+### Bug Fixes
+
+* bind Vite to loopback and set package name ([#22](https://github.com/MythEclipse/hub/issues/22)) ([e13b756](https://github.com/MythEclipse/hub/commit/e13b7564dd97d92551c3c383789501f855afd94b))
+
+
+### Features
+
+* migrate hub to Laravel for Rust ([#19](https://github.com/MythEclipse/hub/issues/19)) ([553e124](https://github.com/MythEclipse/hub/commit/553e1240d4f5c1a5588f1cfcc14b6e15462fc643))
+
 ## Unreleased
 
 
