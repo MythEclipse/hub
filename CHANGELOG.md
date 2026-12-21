@@ -1,3 +1,10 @@
+## [1.7.1](https://github.com/MythEclipse/hub/compare/v1.7.0...v1.7.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* sync package-lock.json version in bump-version.mjs ([#25](https://github.com/MythEclipse/hub/issues/25)) ([950d70b](https://github.com/MythEclipse/hub/commit/950d70b6397300ca5505c575b208d88aaa96aa46))
+
 # [1.7.0](https://github.com/MythEclipse/hub/compare/v1.6.2...v1.7.0) (2026-12-21)
 
 
