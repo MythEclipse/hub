@@ -182,6 +182,12 @@ fi
 # reports success. Checking now means we die with ACTIVATED=0 — no symlink flip,
 # no restart, no rollback. Skip with SKIP_RESTART=1 for verification runs.
 if [ "$SKIP_RESTART" != "1" ] && command -v systemctl >/dev/null 2>&1; then
+  unit_file="/etc/systemd/system/${UNIT}.service"
+  if [ -f "$RELEASE_DIR/deploy/hub.service" ] && ! as_root cmp -s "$RELEASE_DIR/deploy/hub.service" "$unit_file"; then
+    log "installing unit $unit_file from release"
+    as_root install -m 0644 "$RELEASE_DIR/deploy/hub.service" "$unit_file"
+    as_root systemctl daemon-reload
+  fi
   unit_exec="$(as_root systemctl show "$UNIT" -p ExecStart --value 2>/dev/null || true)"
   case "$unit_exec" in
     *bin/hub*) ;;
