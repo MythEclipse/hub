@@ -20,7 +20,7 @@
             })();
         </script>
         {{ vite_react_refresh() }}
-        {{ vite("resources/js/app.tsx", "resources/js/pages/" ~ page.component ~ ".tsx") }}
+        {{ vite("resources/js/app.tsx") }}
         {{ inertia_head }}
         {% if json_ld is defined %}{{ json_ld|safe }}{% endif %}
     </head>

@@ -57,6 +57,7 @@
 * include package-lock.json in semantic-release commit assets
 * build frontend assets before Rust tests in CI and deploy workflows, and install deploy/hub.service during deploy
 * use the release directory as TMPDIR during deploy builds and fix the deploy error trap
+* load only the app Vite entry in the layout to stop missing per-page manifest warnings
 
 ## [1.6.2](https://github.com/MythEclipse/hub/compare/v1.6.1...v1.6.2) (2026-12-21)
 
