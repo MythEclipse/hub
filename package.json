@@ -17,10 +17,10 @@
     "typecheck": "pnpm -r --filter \"./apps/**\" run typecheck"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
-    "@moonrepo/cli": "2.6.9",
+    "@biomejs/biome": "2.6.11",
+    "@moonrepo/cli": "2.6.10",
     "@types/node": "^26",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "ignoreScripts": [
     "esbuild"
