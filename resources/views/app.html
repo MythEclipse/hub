@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="{{ page.props.locale or 'id' }}" class="h-full" data-theme="dark">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link rel="stylesheet" href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600|instrument-serif:400,400i">
+        <script>
+            (function () {
+                try {
+                    if (localStorage.getItem('theme') === 'light') {
+                        document.documentElement.classList.remove('dark');
+                        document.documentElement.classList.add('light');
+                    } else {
+                        document.documentElement.classList.add('dark');
+                    }
+                } catch (e) {
+                    document.documentElement.classList.add('dark');
+                }
+            })();
+        </script>
+        {{ vite_react_refresh() }}
+        {{ vite("resources/js/app.tsx", "resources/js/pages/" ~ page.component ~ ".tsx") }}
+        {{ inertia_head }}
+        {% if json_ld is defined %}{{ json_ld|safe }}{% endif %}
+    </head>
+    <body class="min-h-full antialiased">
+        {{ inertia }}
+    </body>
+</html>

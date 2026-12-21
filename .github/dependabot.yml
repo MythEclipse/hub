@@ -42,20 +42,6 @@ updates:
   # A pnpm/yarn workspace keeps its lockfile at the root, which the npm lane
   # above already covers. The nested directories below are the ones that hold
   # their OWN manifest and would otherwise be invisible.
-  - package-ecosystem: "npm"
-    directory: "/apps/tauri"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "06:00"
-      timezone: "Asia/Jakarta"
-    labels: ["dependencies"]
-    open-pull-requests-limit: 3
-    groups:
-      production:
-        dependency-type: "production"
-      development:
-        dependency-type: "development"
 
   # Laravel / Symfony apps. The advisory for `phpunit/phpunit` on
   # AETHRA-Organizer-Website sat open because no lane declared composer.

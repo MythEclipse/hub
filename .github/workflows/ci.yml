@@ -1,0 +1,80 @@
+name: CI
+
+# Pull-request and main gates for the single-crate Laravel for Rust app. The
+# Rust job owns the backend and its HTTP tests; the frontend job owns the
+# Inertia pages and Vite build. Neither needs a database: hub is read-only and
+# tests use in-memory fakes.
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    name: Rust (fmt, clippy, tests, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build release
+        run: cargo build --release --locked
+
+      - name: Route list
+        run: cargo run --locked -- route:list
+
+      - name: Prune release cap test
+        run: bash scripts/tests/prune-release-cap.sh
+
+  frontend:
+    name: Frontend (check, typecheck, tests, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint and format
+        run: npm run check
+
+      - name: Typecheck
+        run: npm run types:check
+
+      - name: Test
+        run: npm run test
+
+      - name: Build assets
+        run: npm run build

@@ -1,21 +1,21 @@
 # hub
 
-Personal portfolio SPA and live infrastructure monitor.
+Personal portfolio and live infrastructure monitor.
 
 **Live:** <https://asepharyana.my.id>
 
-A **pnpm + [moon](https://moonrepo.dev) monorepo**: a Hono/oRPC API that scrapes
-systemd and Prometheus, and a Vite + React SPA that renders it.
+One **Laravel for Rust** application crate at the repository root. The server
+scrapes systemd and Prometheus and renders Inertia + React pages built by Vite.
 
 ## Stack
 
-| Layer    | Tech                                                           |
-| -------- | -------------------------------------------------------------- |
-| Monorepo | moon 2.6 + pnpm 10 workspaces                                  |
-| API      | Hono 4 + oRPC 1.16 (`RPCHandler`), Zod-validated env, pino     |
-| Web      | React 19 + TanStack Router (file-based) + Vite 8 + Tailwind v4 |
-| Data     | TanStack Query over the oRPC client                            |
-| Lint     | Biome (2-space indent, double quotes)                          |
+| Layer   | Tech                                                                  |
+| ------- | --------------------------------------------------------------------- |
+| Server  | Rust 1.99+, edition 2024, `laravel-rust` 0.4                            |
+| Pages   | Inertia v3 + React 19 + TypeScript + Tailwind v4 + Vite Plus           |
+| Data    | Rust handlers for systemd, Prometheus, Caddy and the 9router probe     |
+| Lint    | `cargo fmt` / `cargo clippy`; `vp check` / `vp fmt`; `tsc --noEmit`    |
+| Tests   | `cargo test`; `node --test` for frontend and scripts                   |
 
 No database, no auth, no multi-tenancy — the dashboard is read-only and the
 portfolio is public, so none of that machinery has anything to do here.
@@ -23,69 +23,91 @@ portfolio is public, so none of that machinery has anything to do here.
 ## Layout
 
 ```
-apps/api/     Hono + oRPC, hexagonal (domain → application → infrastructure → presentation)
-apps/web/     Vite SPA (TanStack Router, src/routes/)
-deploy/       hub.service — the systemd unit the VPS runs
-scripts/      deploy-direct.sh — clone → build → symlink flip → restart → health-check
+src/                 Laravel for Rust app: app.rs, routes/, http/, dashboard/, config/
+resources/js/        Inertia pages, components, i18n, dashboard formatting, tests
+resources/views/     app.html shell with Vite directives and static head defaults
+resources/css/       Signal Room palette and Tailwind entry
+public/              brand/, og/, favicons, robots.txt, sitemap.xml, manifest
+database/            framework scaffold (no migrations required at runtime)
+deploy/              hub.service — the systemd unit the VPS runs
+scripts/             deploy-direct.sh, bump-version.mjs, brand generator, tests
+tests/               Rust HTTP feature tests
 ```
 
-The API is split so the domain layer has **no framework imports**: it can be
-unit-tested without Node, Hono, or a database. `apps/web` imports types only
-from `apps/api`, never runtime code.
+The dashboard domain lives under `src/dashboard/` with no HTTP concerns: systemd
+discovery and parsing, Prometheus queries, Caddy hostname join, listening-port
+filter, LLM probe/telemetry, overview memoization and public access data are
+unit-tested with fakes and without host tooling.
 
 ## Pages
 
-| Route        | Description                                                        |
-| ------------ | ------------------------------------------------------------------ |
-| `/`          | Portfolio landing — hero, about, skills, project catalogue         |
-| `/dashboard` | Live infrastructure monitor — systemd services, Prometheus metrics |
+| Route                             | Description                                                        |
+| --------------------------------- | ------------------------------------------------------------------ |
+| `/`                               | Redirects to `/id` or `/en` using `Accept-Language` (default `id`) |
+| `/id`, `/en`                      | Portfolio landing — hero, about, skills, project catalogue         |
+| `/id/dashboard`, `/en/dashboard`  | Live infrastructure monitor — systemd services, Prometheus metrics |
+| `/api/overview`                   | Dashboard JSON contract used by the shared 15 s poll               |
+| `/healthz`                        | `{status, spa}` readiness JSON with 200/503                        |
+| `/up`                             | Framework liveness check (200)                                     |
 
-The project catalogue is static data in `apps/web/src/lib/projects.ts` and is
-rendered by `components/portfolio/project-card.tsx`. Every entry is a project
-that exists in a repo under `github.com/MythEclipse`, and every `Live` link was
-checked against its hostname. A claim the repository contradicts is a bug in
-that file — `projects.test.ts` guards the structural invariants (no duplicate
-names, https-only links, no empty fields), but nothing can check prose against
-the code it describes; that is a review responsibility.
+Unknown API paths answer JSON 404. Missing hashed assets answer a plain 404 and
+never the HTML fallback. Unknown client routes render the CRT error page.
 
-Both poll `dashboard.getOverview` every 15 s through one shared TanStack Query
-key, so the header and the dashboard are served by a single request.
+The project catalogue is static data in `resources/js/lib/projects.ts`. Every
+entry is a project that exists in a repo under `github.com/MythEclipse`, and
+every `Live` link was checked against its hostname. `projects.test.ts` guards the
+structural invariants (no duplicate names, https-only links, no empty fields);
+prose accuracy remains a review responsibility.
+
+The header and both pages share one `OverviewProvider`, seeded from the Inertia
+`overview` prop and refreshed from `/api/overview` every 15 s, so the header and
+page cost a single request.
 
 ## Dev
 
-Requires **Node >= 22.12** and **pnpm 10.33.2** (pinned via `packageManager`).
+Requires **Node >= 22.18** (or 24/26), **npm**, **Rust 1.99+** with `rustfmt` and
+`clippy`.
 
 ```bash
-pnpm install
-pnpm dev          # moon runs api + web together
+npm ci
+npm run dev       # concurrently: cargo run (:4003) + Vite (:5173)
 ```
 
-- API: <http://localhost:4003> (health: `/healthz`, RPC: `/rpc/*`)
-- Web: <http://localhost:5173> — Vite proxies `/rpc` to the API, so the browser
-  stays same-origin and no CORS setup is needed.
+- Server: <http://localhost:4003> (health: `/healthz`, `/up`, API: `/api/overview`)
+- Vite dev server: <http://localhost:5173>
 
 ```bash
-pnpm run typecheck   # tsc --noEmit in both apps
-pnpm run lint        # biome check
-pnpm run build       # moon run :build -> apps/{api,web}/dist
+npm run check        # lint + format check (vp check)
+npm run check:fix    # auto-fix formatting/lint
+npm run types:check  # tsc --noEmit
+npm run test         # node --test (frontend + scripts)
+npm run build        # Vite build -> public/build
+cargo test           # Rust unit + HTTP tests
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check
 ```
+
+`npm run prepare` installs the lefthook git hooks when run inside a git
+checkout. The hooks gate formatting/typecheck on commit and `cargo check` plus
+frontend checks on push; version bumps belong to semantic-release on `main`.
 
 ## Deploy
 
-`main` pushes run `.github/workflows/deploy.yml`: a pnpm build/typecheck/lint
-job, then a deploy job that scps `scripts/deploy-direct.sh` to the VPS over SSH.
-The script checks the SHA out under `/opt/hub/releases/<sha>`, runs
-`pnpm install --frozen-lockfile && pnpm build`, asserts both build outputs
-exist, flips the `/opt/hub/current` symlink, restarts the `hub` systemd unit and
-health-checks `http://127.0.0.1:4003/`, rolling back to the previous release if
-it fails.
+`main` pushes run `.github/workflows/deploy.yml`: lint, typecheck, frontend
+tests, `cargo fmt --check`, `cargo clippy`, `cargo test`, the prune-cap fixture
+test, frontend build and `cargo build --release --locked`, then a deploy job that
+scps `scripts/deploy-direct.sh` to the VPS over SSH. The script checks the SHA
+out under `/opt/hub/releases/<sha>`, runs `npm ci && npm run build` and
+`cargo build --release --locked`, asserts `bin/hub` and
+`public/build/manifest.json` exist, preflights the unit's `ExecStart`, flips the
+`/opt/hub/current` symlink atomically, restarts `hub` and health-checks
+`http://127.0.0.1:4003/healthz`, rolling back on failure and pruning to the live
+release plus one rollback target.
 
-Hono serves **both** the API and the built SPA on port 4003, so there is one
-process and no CORS.
-
-The probe is `GET /` — deliberately **not** `/healthz`. `/healthz` answers 200
-whenever `WEB_DIST_PATH` is unset, so probing it would let a release with a
-missing `.env` pass; `/` answers 503 in that case, which is the signal you want.
+The Laravel for Rust binary serves both the Inertia pages and the JSON API on
+port 4003, so there is one process and no CORS. The health probe is `/healthz`;
+it returns 503 when the Vite build manifest is missing, so a broken release
+fails the deploy gate instead of serving a blank 200.
 
 ### VPS setup
 
@@ -96,25 +118,29 @@ sudo cp deploy/hub.service /etc/systemd/system/hub.service
 sudo systemctl daemon-reload && sudo systemctl enable --now hub
 ```
 
-`WEB_DIST_PATH` must point at the built SPA (`apps/web/dist`, resolved through
-the `current` symlink). If it is set but missing, `/` answers **503** rather
-than 200, so a broken release fails the deploy health check instead of shipping
-a blank page. The deploy script also preflights the unit's `ExecStart` and
-aborts before activating anything if it is still on the old command.
+Runtime env comes from Bitwarden Secrets Manager via `bws-exec hub` (keys are
+stored as `hub_<NAME>` and the prefix is stripped). The release directory has
+no `.env`; the unit sets `APP_BASE_PATH=/opt/hub/current` so views, assets and
+`public/build` resolve through the `current` symlink. Rollback flips the symlink
+back and restarts; binary and assets always travel together.
 
-Secrets used: `VPS_HOST`, `VPS_USER`, `SSH_PRIVATE_KEY`.
+Secrets used: `VPS_HOST`, `VPS_USER`, `SSH_PRIVATE_KEY`; runtime secrets live in
+BWS under the `hub` app.
 
 ## Env
 
 | Variable             | Default                           | Notes                                                        |
 | -------------------- | --------------------------------- | ------------------------------------------------------------ |
-| `PORT`               | `4003`                            |                                                              |
-| `PROMETHEUS_URL`     | `http://127.0.0.1:9090`           |                                                              |
-| `WEB_DIST_PATH`      | —                                 | set in production; omit for API-only                         |
-| `VITE_API_URL`       | —                                 | only when the SPA and API are on different origins           |
+| `SERVER_HOST`        | `127.0.0.1`                       | listen address                                               |
+| `SERVER_PORT`        | `4003`                            | `PORT` is read when `SERVER_PORT` is unset (legacy compat)   |
+| `PROMETHEUS_URL`     | `http://127.0.0.1:9090`           | Prometheus base URL                                          |
+| `GITHUB_REPO_URL`    | `https://github.com/asepharyana/hub` | static dashboard link                                    |
 | `LLM_ROUTER_URL`     | `https://ai.asepharyana.my.id/v1` | 9router base URL; trailing slash stripped                    |
 | `LLM_ROUTER_MODEL`   | `free`                            | model id sent with every probe and published in the example  |
-| `LLM_ROUTER_API_KEY` | `sk-5281…e66e` (in source)        | published key — deliberately not a secret; env var overrides |
+| `LLM_ROUTER_API_KEY` | published key (in source)         | deliberately not a secret; env var overrides                 |
+| `WEB_DIST_PATH`      | unset                             | legacy override for readiness; normal deploys use `public/build/manifest.json` |
+| `HUB_CORS_ORIGINS`   | unset                             | comma-separated allowed origins for `/api/*`; empty allows any origin |
+| `APP_KEY`            | unset                             | not required: the read-only web group drops cookie/session/CSRF middleware |
 
 ### The LLM router reading
 
@@ -154,7 +180,10 @@ The commit prefix decides the version bump — nobody types a version number:
 | `BREAKING CHANGE:` in the footer                   | major bump                       |
 | `chore`, `ci`, `docs`, `refactor`, `test`, `build` | patch bump, or no release at all |
 
-A release publishes a tag, a GitHub Release and the changelog. The same workflow
+A release publishes a tag, a GitHub Release and the changelog. Before committing,
+`@semantic-release/exec` runs `node scripts/bump-version.mjs <version>`, which
+writes the same version into `package.json`, `Cargo.toml` and `Cargo.lock` so the
+release tag, npm manifest and Rust crate can never disagree. The same workflow
 then builds and pushes one container image per service to GHCR at exactly that
 version, so an image tag always matches a git tag:
 
@@ -169,6 +198,12 @@ Pull one without touching the registry UI:
 ```bash
 docker pull ghcr.io/mytheclipse/hub:<version>
 ```
+
+The image is multi-stage: Node builds the Vite assets, Rust builds the release
+binary, and the runtime is Debian slim with no Node runtime, a non-root `app`
+user, CA certificates, `public/` (including `public/build`), `resources/views`
+and a `/healthz` `HEALTHCHECK`. Image builds are verified through GitHub Actions
+rather than local `docker build`.
 
 ### Adding or removing an image
 

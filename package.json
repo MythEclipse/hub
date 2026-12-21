@@ -1,36 +1,56 @@
 {
-  "$schema": "https://json.schemastore.org/package.json",
-  "name": "hub",
-  "version": "1.6.2",
-  "description": "Asepharyana Hub — personal portfolio SPA (Hono/oRPC API + Vite SPA)",
   "private": true,
-  "packageManager": "pnpm@10.33.2",
-  "engines": {
-    "node": ">=22.12.0"
-  },
+  "type": "module",
   "scripts": {
-    "dev": "moon run :dev",
-    "build": "moon run :build",
-    "format": "biome format --write",
-    "lint": "biome check",
-    "test": "pnpm -r --filter \"./apps/**\" run test",
-    "typecheck": "pnpm -r --filter \"./apps/**\" run typecheck"
+    "dev": "concurrently --kill-others --names server,vite --prefix-colors blue,magenta \"npm run dev:server\" \"npm run dev:vite\"",
+    "dev:server": "nodemon --watch src --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,toml,lock,env --delay 300ms --signal SIGTERM --exec \"cargo run\"",
+    "dev:vite": "vp dev",
+    "build": "vp build",
+    "build:ssr": "vp build && vp build --ssr",
+    "types:check": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "check": "vp check",
+    "check:fix": "vp check --fix",
+    "lint": "vp check",
+    "format": "vp fmt",
+    "test": "node --test \"resources/js/**/*.test.ts\" \"scripts/tests/*.test.mjs\"",
+    "bump": "node scripts/bump-version.mjs",
+    "prepare": "if command -v git >/dev/null 2>&1 && git rev-parse --git-dir >/dev/null 2>&1; then lefthook install --reset-hooks-path; fi"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.2.8",
+    "@fontsource-variable/geist-mono": "^5.2.8",
+    "@fontsource/instrument-serif": "^5.2.8",
+    "@gsap/react": "^2.1.2",
+    "@inertiajs/react": "^3.11.0",
+    "@inertiajs/vite": "^3.11.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "clsx": "^2.1.1",
+    "gsap": "^3.13.0",
+    "lucide-react": "^0.545.0",
+    "next-themes": "^0.4.6",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "tailwind-merge": "^3.3.1",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.3",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
-    "@moonrepo/cli": "2.6.10",
-    "@types/node": "^26",
-    "typescript": "7.1.2"
+    "@types/node": "^22.13.5",
+    "concurrently": "^10.0.6",
+    "laravel-vite-plugin": "^3.2.0",
+    "lefthook": "^2.3.3",
+    "nodemon": "3.1.11",
+    "vite-plus": "1.8.0"
   },
-  "ignoreScripts": [
-    "esbuild"
-  ],
-  "trustedDependencies": [
-    "esbuild"
-  ],
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild"
-    ]
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+  },
+  "engines": {
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
   }
 }

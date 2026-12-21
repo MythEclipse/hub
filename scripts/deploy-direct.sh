@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Direct pnpm + systemd deploy for hub.
+# Direct Rust + Vite + systemd deploy for hub.
 #
 # .github/workflows/deploy.yml scps THIS file out of the checkout of the commit
 # being deployed and runs it on the VPS as:
@@ -12,10 +12,10 @@
 #
 # Flow:
 #   1. clone <git-sha> into $RELEASES_DIR/<git-sha>
-#   2. pnpm install --frozen-lockfile && pnpm build
+#   2. npm ci && npm run build, then cargo build --release --locked
 #   3. atomically flip the $CURRENT_LINK symlink to the new release
 #   4. restart the systemd unit
-#   5. health-check GET / with curl --retry (no sleep loops)
+#   5. health-check GET /healthz with curl --retry (no sleep loops)
 #   6. on failure: flip back to the previous release, restart, re-check
 #   7. prune old releases (keeps $KEEP_RELEASES newest, never the active one)
 #
@@ -30,7 +30,7 @@ CURRENT_LINK="${CURRENT_LINK:-/opt/hub/current}"
 PREV_DIR="${CURRENT_LINK}.previous"
 UNIT="${UNIT:-hub}"
 PORT="${PORT:-4003}"
-HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:${PORT}/}"
+HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:${PORT}/healthz}"
 # Total on disk, live included: 2 = the live release + one rollback target.
 KEEP_RELEASES="${KEEP_RELEASES:-2}"
 SKIP_RESTART="${SKIP_RESTART:-0}"
@@ -58,30 +58,19 @@ as_root() {
 }
 
 # ── toolchain ──────────────────────────────────────────────────────────────
-resolve_pnpm() {
-  if command -v pnpm >/dev/null 2>&1; then
-    command -v pnpm
-  elif [ -x "${HOME:-/nonexistent}/.local/bin/pnpm" ]; then
-    printf '%s\n' "${HOME}/.local/bin/pnpm"
-  elif command -v corepack >/dev/null 2>&1; then
-    printf 'corepack pnpm'
-  else
-    die "pnpm not found on PATH (expected corepack/pnpm >= 10)"
-  fi
-}
-PNPM="$(resolve_pnpm)"
-
-command -v node >/dev/null 2>&1 || die "node not found on PATH"
-command -v git  >/dev/null 2>&1 || die "git not found on PATH"
-command -v curl >/dev/null 2>&1 || die "curl not found on PATH"
-log "node $(node -v) | $($PNPM --version 2>/dev/null || echo 'pnpm ?') | user $(id -un)"
+command -v node  >/dev/null 2>&1 || die "node not found on PATH"
+command -v npm   >/dev/null 2>&1 || die "npm not found on PATH"
+command -v cargo >/dev/null 2>&1 || die "cargo not found on PATH"
+command -v git   >/dev/null 2>&1 || die "git not found on PATH"
+command -v curl  >/dev/null 2>&1 || die "curl not found on PATH"
+log "node $(node -v) | npm $(npm -v) | $(cargo --version) | user $(id -un)"
 
 # ── state captured before we touch anything ────────────────────────────────
 PREV_TARGET=""
 if [ -L "$CURRENT_LINK" ]; then
   PREV_TARGET="$(readlink "$CURRENT_LINK")"
 elif [ -d "$CURRENT_LINK" ]; then
-  # First deploy: /opt/hub/current is a real directory (pre-pnpm payload).
+  # First deploy: /opt/hub/current is a real directory (pre-symlink payload).
   PREV_TARGET="$PREV_DIR"
 fi
 ACTIVATED=0
@@ -164,35 +153,39 @@ if [ -f "${CURRENT_LINK}/.env" ] && [ ! -f "${RELEASE_DIR}/.env" ]; then
 fi
 
 # ── 2. install + build ─────────────────────────────────────────────────────
-# NODE_ENV must NOT be production here: pnpm would then skip devDependencies
-# (typescript, tailwind, biome) and the build would fail.
+# NODE_ENV must NOT be production here: npm would skip devDependencies
+# (typescript, tailwind, vite-plus) and the build would fail.
 (
   cd "$RELEASE_DIR"
   unset NODE_ENV
-  log "pnpm install --frozen-lockfile"
-  $PNPM install --frozen-lockfile
-  log "pnpm build"
-  $PNPM run build
+  log "npm ci"
+  npm ci
+  log "npm run build"
+  npm run build
+  log "cargo build --release --locked"
+  cargo build --release --locked
+  mkdir -p bin
+  cp target/release/hub bin/hub
 )
 
 # Assert the real entrypoints, not just the dist directories: a partial build
 # that produced *something* would otherwise pass here and only surface as a
 # failed health check after the symlink is already flipped.
-[ -f "$RELEASE_DIR/apps/api/dist/main.js" ] \
-  || die "build produced no apps/api/dist/main.js"
-[ -f "$RELEASE_DIR/apps/web/dist/index.html" ] \
-  || die "build produced no apps/web/dist/index.html"
+[ -x "$RELEASE_DIR/bin/hub" ] \
+  || die "build produced no bin/hub"
+[ -f "$RELEASE_DIR/public/build/manifest.json" ] \
+  || die "build produced no public/build/manifest.json"
 
 # ── 3. activate ────────────────────────────────────────────────────────────
-# Preflight: a systemd unit left over from the previous (Next.js) release would
-# keep starting `pnpm start` and silently serve the old build while this script
+# Preflight: a systemd unit left over from the previous release would keep
+# starting the old command and silently serve the old build while this script
 # reports success. Checking now means we die with ACTIVATED=0 — no symlink flip,
 # no restart, no rollback. Skip with SKIP_RESTART=1 for verification runs.
 if [ "$SKIP_RESTART" != "1" ] && command -v systemctl >/dev/null 2>&1; then
   unit_exec="$(as_root systemctl show "$UNIT" -p ExecStart --value 2>/dev/null || true)"
   case "$unit_exec" in
-    *apps/api/dist/main.js*) ;;
-    *) die "unit $UNIT ExecStart is stale (expected apps/api/dist/main.js): ${unit_exec:-<unknown>}. Update the unit from deploy/hub.service." ;;
+    *bin/hub*) ;;
+    *) die "unit $UNIT ExecStart is stale (expected bin/hub): ${unit_exec:-<unknown>}. Update the unit from deploy/hub.service." ;;
   esac
 fi
 

@@ -8,13 +8,13 @@ web
 
 ## Users
 
-The portfolio (`/`) is read by recruiters and engineering managers evaluating
+The portfolio (`/id` and `/en`) is read by recruiters and engineering managers evaluating
 the owner as a candidate. They arrive from a search result or a link in an
 application, know nothing about him, and are deciding whether to spend their
 own time on a call. They are not developers reading his code — they are
 scanning for evidence that the claims are true, and they abandon quickly.
 
-The dashboard (`/dashboard`) has a different reader: the owner himself, and
+The dashboard (`/id/dashboard` and `/en/dashboard`) has a different reader: the owner himself, and
 occasionally a visitor who followed a link from the portfolio. It answers "is
 the box up right now", not "who is this person".
 
@@ -46,16 +46,17 @@ check any claim against a running system in one click.
 
 ## Operating Context
 
-- One pnpm + moon monorepo. `apps/api` (Hono + oRPC, hexagonal) scrapes systemd
-  and Prometheus; `apps/web` (Vite + React 19 + TanStack Router) renders it.
-  `apps/web` imports types only from `apps/api`.
-- In production Hono serves both the API and the built SPA on port 4003 —
-  one process, no CORS. Caddy publishes it at `hub.asepharyana.my.id` and
-  `asepharyana.my.id`.
-- Deploy: push to `main` → GitHub Actions builds, then SSHes
-  `scripts/deploy-direct.sh` to the VPS, which checks out the SHA under
-  `/opt/hub/releases/<sha>`, builds, flips the `current` symlink, restarts the
-  `hub` systemd unit and health-checks. Rollback on failure.
+- One Laravel for Rust crate at the repository root. `src/` serves the Inertia +
+  React 19 pages and scrapes systemd and Prometheus; `resources/js/` holds the
+  pages, components, i18n and dashboard formatting logic.
+- In production the Laravel for Rust binary serves both the Inertia pages and
+  the JSON API on port 4003 — one process, no CORS. Caddy publishes it at
+  `hub.asepharyana.my.id` and `asepharyana.my.id`.
+- Deploy: push to `main` → GitHub Actions runs the Rust/frontend gates and
+  builds, then SSHes `scripts/deploy-direct.sh` to the VPS, which checks out the
+  SHA under `/opt/hub/releases/<sha>`, builds, flips the `current` symlink,
+  restarts the `hub` systemd unit and health-checks `/healthz`. Rollback on
+  failure.
 - The monitored host is `host1760805970`. Nothing about the service list is
   written in source: units are read from `/etc/systemd/system`, state from
   `systemctl show`, hostnames from Caddy's live admin API joined on port, and a
@@ -68,10 +69,11 @@ check any claim against a running system in one click.
 - Ports for `bws-exec` units are the one exception, listed in
   `/etc/hub/unit-ports.conf`, because the value is injected from Bitwarden at
   exec time and exists nowhere on disk.
-- Local dev: `pnpm dev` runs api (:4003) and web (:5173) together; Vite proxies
-  `/rpc` so the browser stays same-origin.
-- Data refresh: both routes poll `dashboard.getOverview` every 15 s on one
-  shared TanStack Query key, so the header and the dashboard cost one request.
+- Local dev: `npm run dev` runs the Rust server (:4003) and Vite (:5173)
+  together.
+- Data refresh: the header and both pages share one `OverviewProvider`, seeded
+  from the Inertia prop and refreshed from `/api/overview` every 15 s, so the
+  header and the dashboard cost one request.
 
 ## Capabilities and Constraints
 
@@ -80,16 +82,14 @@ check any claim against a running system in one click.
 - Prometheus failures surface as `null`, never `0`, and the UI renders an
   explicit no-data state — a fake "0% CPU" during an outage is a defect, not a
   fallback.
-- No contact channel currently exists on the page. **Required (confirmed, not
-  yet built): a visible email address with a `mailto:` link, a LinkedIn link,
-  and the existing GitHub link.** No downloadable resume/CV was chosen.
-- **Required (confirmed, not yet built): a full bilingual id/en switch.** The
-  portfolio copy is currently English with Indonesian proper nouns
-  ("Teknik Informatika", "Pijak × IBM SkillsBuild") under `<html lang="en">`.
-  Both languages must be first-class, not a machine-translated afterthought.
+- Visible contact channels exist: a `mailto:` email address, a LinkedIn link
+  and a GitHub link. No downloadable resume/CV was chosen.
+- Bilingual id/en is implemented as first-class copy, with a header locale
+  switch preserving the current subpath; neither language is a machine
+  translation of the other.
 - No analytics, no tracking pixels, no third-party scripts of any kind.
 - No image generation is available in this project's toolchain.
-- The project catalogue is static data (`apps/web/src/lib/projects.ts`). Prose in
+- The project catalogue is static data (`resources/js/lib/projects.ts`). Prose in
   it cannot be verified against the code it describes — that is a review
   responsibility, and `projects.test.ts` guards only structural invariants.
 - Service links are not configurable by environment variable.
@@ -108,7 +108,7 @@ check any claim against a running system in one click.
 ## Evidence on Hand
 
 - Six real, deployed projects with verified live hostnames and GitHub sources
-  in `apps/web/src/lib/projects.ts` — the product's strongest asset.
+  in `resources/js/lib/projects.ts` — the product's strongest asset.
 - 29 monitored systemd units and a Prometheus endpoint, rendered live.
 - All project images/hostnames are reachable at time of writing.
 - **Absent — must not be fabricated:** no testimonials, no client logos, no

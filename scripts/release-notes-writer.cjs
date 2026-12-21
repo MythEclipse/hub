@@ -25,8 +25,7 @@
  */
 
 const LIMIT = Number(process.env.RELEASE_NOTES_LIMIT || 120000);
-const MARKER =
-  "_… earlier changes omitted; see the repository history for the full list._";
+const MARKER = "_… earlier changes omitted; see the repository history for the full list._";
 
 /**
  * @param {object} context  semantic-release context

@@ -1,0 +1,471 @@
+@import "tailwindcss";
+@source "../js";
+
+/* Three voices, all self-hosted from the project's own dependency tree:
+   Instrument Serif for the editorial voice, Geist for prose, Geist Mono for
+   every label, figure and timestamp. */
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/geist";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ── The Signal Room world ─────────────────────────────────────
+   The portfolio is the front panel of a machine that is running right now.
+   Night-shift control room: a deep ink ground, one phosphor-lime accent that
+   means "live", hairline grid, editorial serif for the human voice, mono for
+   every measurement. Colour only ever reports a state: the lime accent marks
+   what is on air, the semantic trio (pass / pending / fail) marks a reading.
+
+   Depth comes from ground bands and hairlines, never from floating cards.
+   Motion is one idea, held: the page boots like a console, a lime signal
+   traces the hero, and the work ledger rides a horizontal track while the
+   page holds. With reduced motion the finished static layout reads in full. */
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-rule: var(--rule);
+  --color-rule-soft: var(--rule-soft);
+  --color-pass: var(--pass);
+  --color-fail: var(--fail);
+  --color-pending: var(--pending);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-strong: var(--accent-strong);
+
+  /* Signal tags: project identity marks and ticker dots. Fixed in both themes
+     so a tag reads as the same tag on ink and on paper. */
+  --color-tag-yellow: #e2b93d;
+  --color-tag-cyan: #2fa8bd;
+  --color-tag-green: #2f9e5f;
+  --color-tag-magenta: #c74f96;
+  --color-tag-red: #d23f31;
+  --color-tag-blue: #3d6fd4;
+
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
+}
+
+:root {
+  --paper: #f2efe6;
+  --paper-raised: #fbf9f3;
+  --ink: #11140f;
+  --ink-soft: #3a4137;
+  --ink-faint: #59614f;
+  --rule: #c3bcab;
+  --rule-soft: #ddd7c8;
+  --pass: #17683a;
+  --fail: #ad2c20;
+  --pending: #845710;
+  --accent: #c9f74f;
+  --accent-ink: #11140f;
+  --accent-strong: #3d6b00;
+
+  color-scheme: light;
+}
+
+/* One inversion of the same palette, not a second theme. The semantic trio is
+   unchanged and keeps its meaning in both; the accent stays lime in both. */
+.dark {
+  --paper: #0b0e0c;
+  --paper-raised: #121712;
+  --ink: #eef2e4;
+  --ink-soft: #b6beac;
+  --ink-faint: #8b9485;
+  --rule: #222a22;
+  --rule-soft: #181e18;
+  --pass: #7fe08b;
+  --fail: #ff7d6e;
+  --pending: #f2c45a;
+  --accent: #c9f74f;
+  --accent-ink: #0b0e0c;
+  --accent-strong: #c9f74f;
+
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-rule;
+  }
+
+  html {
+    @apply font-sans;
+  }
+
+  body {
+    @apply bg-paper text-ink antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 3px;
+  }
+
+  /* Telemetry metadata: the operator's hand, uppercase and tracked. */
+  .field-label {
+    @apply font-mono text-[10px] tracking-[0.18em] text-ink-faint uppercase;
+  }
+
+  /* Readings: tabular so a column of figures lines up like a console. */
+  .reading {
+    @apply font-mono tabular-nums;
+  }
+
+  /* Prose, at a measure a non-native reader can track. */
+  .prose {
+    @apply max-w-[68ch] text-[15px] leading-[1.65] text-ink-soft;
+  }
+}
+
+/* ── Ground grid ───────────────────────────────────────────────
+   A faint hairline grid behind the opening screen — the console's bench
+   surface, not decoration on top of content. */
+
+.grid-lines {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--rule) 62%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--rule) 62%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 72px 72px;
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 88%);
+}
+
+/* ── The lamp ──────────────────────────────────────────────────
+   The one element that glows, because a lamp physically glows. A healthy
+   signal burns steady; a degraded or dead one pulses until it is looked at. */
+
+.lamp {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in oklab, currentColor 18%, transparent);
+}
+
+.lamp-pulse {
+  animation: lamp-pulse 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes lamp-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 50%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* ── The ticker ────────────────────────────────────────────────
+   A strip that never stops moving — the room's background hum. Two identical
+   groups translate by half the track for a seamless loop; hover pauses it. */
+
+.marquee {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee 34s linear infinite;
+}
+
+.marquee:hover .marquee__track {
+  animation-play-state: paused;
+}
+
+.marquee__group {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ── Headline masks ────────────────────────────────────────────
+   Each display line sits inside an overflow clip; GSAP lifts the inner span
+   out of the mask on boot. Without JS the line simply reads. */
+
+.line-mask {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.line-inner {
+  display: block;
+  will-change: transform;
+}
+
+/* ── The verification stamp ────────────────────────────────────
+   The page's one piece of hand presence: a 2px box set slightly askew. */
+
+.stamp {
+  display: inline-block;
+  transform: rotate(-2.5deg);
+  animation: stamp-set 420ms cubic-bezier(0.2, 0, 0, 1) 500ms both;
+}
+
+@keyframes stamp-set {
+  0% {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.16);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-2.5deg) scale(1);
+  }
+}
+
+/* ── Poll feedback ─────────────────────────────────────────────
+   Only the figures change on a 15s tick, so only they fill. */
+
+.cell-fill {
+  animation: cell-fill 380ms ease-out;
+}
+
+@keyframes cell-fill {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── The work ledger ───────────────────────────────────────────
+   Stacked grid by default and under reduced motion. On a wide screen with
+   motion allowed, the track lays out as one horizontal row and GSAP pins the
+   stage while it translates the track; the layout switch lives here so the
+   CSS and the GSAP media query can never disagree. */
+
+.ledger-pin {
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+}
+
+.ledger-track {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .ledger-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ledger-progress {
+  display: none;
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .ledger-pin {
+    display: flex;
+    height: 100svh;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    padding-top: 5.5rem;
+    padding-bottom: 1.5rem;
+  }
+
+  /* The rail fades at the viewport edges instead of cutting a card in half. */
+  .ledger-viewport {
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 72px,
+      #000 calc(100% - 72px),
+      transparent 100%
+    );
+  }
+
+  .ledger-track {
+    display: flex;
+    width: max-content;
+    gap: 20px;
+    padding-right: calc(max(0px, (100vw - 1320px) / 2) + 32px);
+    padding-left: calc(max(0px, (100vw - 1320px) / 2) + 32px);
+  }
+
+  .project-panel {
+    width: min(68vw, 560px);
+    flex-shrink: 0;
+  }
+
+  .ledger-progress {
+    display: block;
+  }
+}
+
+/* ── Project panel ─────────────────────────────────────────────
+   A panel is bounded by a hairline, never lifted by a shadow. Hover raises
+   the identity bar on the top edge and warms the ground by one step. */
+
+.project-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  padding: 1.75rem;
+  transition: background-color 220ms ease;
+}
+
+.project-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--panel-tag, var(--accent));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.project-panel:hover {
+  background: var(--paper-raised);
+}
+
+.project-panel:hover::before {
+  transform: scaleX(1);
+}
+
+/* ── Terminal ──────────────────────────────────────────────────
+   The published credentials block, drawn as a terminal window. */
+
+.terminal {
+  border: 1px solid var(--rule);
+  background: var(--paper-raised);
+}
+
+.terminal__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--rule);
+  padding: 0.6rem 1rem;
+}
+
+.terminal__dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--rule);
+}
+
+/* ── Browser surfaces ─────────────────────────────────────────
+   Text selection, focus rings and scrollbars ship with browser defaults that
+   belong to no design system; themed here from the same palette. */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--rule);
+  border: 2px solid var(--paper);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-faint);
+}
+
+/* ── Pixelated brand surfaces ──────────────────────────────────
+   Enforces nearest-neighbor scaling on all 16-bit brand sprites and icons
+   so edges stay razor-sharp on retina displays. */
+
+.pixel-art {
+  image-rendering: pixelated;
+}
+
+.pixel-frame {
+  border: 1px solid var(--rule);
+  background: var(--paper-raised);
+}
+
+/* ── Reduced motion ───────────────────────────────────────────
+   The console still boots and the ledger still lists; they simply arrive
+   instantly. `!important` is deliberate and load-bearing here: this block
+   must beat component-level declarations regardless of specificity, because
+   a visitor who asked for reduced motion should not lose a cascade fight. */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: must win the cascade for accessibility */
+    animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: must win the cascade for accessibility */
+    animation-iteration-count: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: must win the cascade for accessibility */
+    transition-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: must win the cascade for accessibility */
+    scroll-behavior: auto !important;
+  }
+
+  .marquee__track,
+  .lamp-pulse,
+  .stamp,
+  .cell-fill {
+    /* biome-ignore lint/complexity/noImportantStyles: must win the cascade for accessibility */
+    animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: must win the cascade for accessibility */
+    opacity: 1 !important;
+    /* biome-ignore lint/complexity/noImportantStyles: must win the cascade for accessibility */
+    transform: none !important;
+  }
+
+  .stamp {
+    /* biome-ignore lint/complexity/noImportantStyles: keep the stamp askew without animating it */
+    transform: rotate(-2.5deg) !important;
+  }
+}
