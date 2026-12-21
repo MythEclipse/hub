@@ -12,6 +12,20 @@ function fixture() {
     JSON.stringify({ name: "hub", version: "1.0.0" }, null, 2),
   );
   writeFileSync(
+    join(root, "package-lock.json"),
+    JSON.stringify(
+      {
+        name: "hub",
+        version: "1.0.0",
+        lockfileVersion: 3,
+        requires: true,
+        packages: { "": { name: "hub", version: "1.0.0" } },
+      },
+      null,
+      2,
+    ),
+  );
+  writeFileSync(
     join(root, "Cargo.toml"),
     '[package]\nname = "hub"\nversion = "1.0.0"\nedition = "2024"\n',
   );
@@ -22,10 +36,13 @@ function fixture() {
   return root;
 }
 
-test("bumpVersion writes the same version into package.json, Cargo.toml and Cargo.lock", () => {
+test("bumpVersion writes the same version into package.json, package-lock.json, Cargo.toml and Cargo.lock", () => {
   const root = fixture();
   bumpVersion("2.3.4", root);
   assert.equal(JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version, "2.3.4");
+  const npmLock = JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8"));
+  assert.equal(npmLock.version, "2.3.4");
+  assert.equal(npmLock.packages[""].version, "2.3.4");
   assert.match(
     readFileSync(join(root, "Cargo.toml"), "utf8"),
     /\[package\][\s\S]*version = "2\.3\.4"/,

@@ -4,6 +4,7 @@
 // semantic-release updates package.json itself; this script exists so the
 // Cargo manifests (which the npm plugin knows nothing about) move in the same
 // commit instead of drifting until someone notices `hub --version` lies.
+// It also updates package-lock.json to keep npm ci fast and reproducible.
 //
 // Usage: node scripts/bump-version.mjs <x.y.z> [root]
 import { readFileSync, writeFileSync } from "node:fs";
@@ -21,6 +22,16 @@ export function bumpVersion(version, root = process.cwd()) {
   pkg.version = version;
   writeFileSync(packagePath, `${JSON.stringify(pkg, null, 2)}\n`);
 
+  const lockPath = join(root, "package-lock.json");
+  const lock = JSON.parse(readFileSync(lockPath, "utf8"));
+  lock.name = pkg.name;
+  lock.version = version;
+  if (lock.packages[""]) {
+    lock.packages[""].name = pkg.name;
+    lock.packages[""].version = version;
+  }
+  writeFileSync(lockPath, `${JSON.stringify(lock, null, 2)}\n`);
+
   const cargoPath = join(root, "Cargo.toml");
   const cargo = readFileSync(cargoPath, "utf8");
   const nextCargo = cargo.replace(/(\[package\][\s\S]*?^version = ")[^"]*(")/m, `$1${version}$2`);
@@ -29,18 +40,18 @@ export function bumpVersion(version, root = process.cwd()) {
   }
   writeFileSync(cargoPath, nextCargo);
 
-  const lockPath = join(root, "Cargo.lock");
-  const lock = readFileSync(lockPath, "utf8");
-  const nextLock = lock.replace(
+  const lockFilePath = join(root, "Cargo.lock");
+  const lockFile = readFileSync(lockFilePath, "utf8");
+  const nextLockFile = lockFile.replace(
     /(\[\[package\]\]\nname = "hub"\nversion = ")[^"]*(")/,
     `$1${version}$2`,
   );
-  if (nextLock === lock && !lock.includes(`name = "hub"\nversion = "${version}"`)) {
+  if (nextLockFile === lockFile && !lockFile.includes(`name = "hub"\nversion = "${version}"`)) {
     throw new Error('Cargo.lock has no package named "hub"');
   }
-  writeFileSync(lockPath, nextLock);
+  writeFileSync(lockFilePath, nextLockFile);
 
-  return { version, files: ["package.json", "Cargo.toml", "Cargo.lock"] };
+  return { version, files: ["package.json", "package-lock.json", "Cargo.toml", "Cargo.lock"] };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
