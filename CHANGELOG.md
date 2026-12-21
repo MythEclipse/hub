@@ -1,3 +1,10 @@
+## [1.7.2](https://github.com/MythEclipse/hub/compare/v1.7.1...v1.7.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* include package-lock.json in release assets ([#26](https://github.com/MythEclipse/hub/issues/26)) ([56da87e](https://github.com/MythEclipse/hub/commit/56da87ea152630bf5e794b714a3149338e7ffb25))
+
 ## [1.7.1](https://github.com/MythEclipse/hub/compare/v1.7.0...v1.7.1) (2026-12-21)
 
 
