@@ -1,3 +1,10 @@
+## [1.7.8](https://github.com/MythEclipse/hub/compare/v1.7.7...v1.7.8) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** override minimatch to 11.0.21 to clear GHSA-c859-jr93-m5j4 ([8579f02](https://github.com/MythEclipse/hub/commit/8579f0285a042e6f1fc09490c953f0883bfacc80))
+
 ## [1.7.7](https://github.com/MythEclipse/hub/compare/v1.7.6...v1.7.7) (2026-12-21)
 
 
