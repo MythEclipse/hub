@@ -1,3 +1,10 @@
+## [1.7.9](https://github.com/MythEclipse/hub/compare/v1.7.8...v1.7.9) (2026-12-28)
+
+
+### Bug Fixes
+
+* auto-fix code quality ([e726a5e](https://github.com/MythEclipse/hub/commit/e726a5e5cf26c217cf7ec4581e1d64898d6aeca1))
+
 ## [1.7.8](https://github.com/MythEclipse/hub/compare/v1.7.7...v1.7.8) (2026-12-22)
 
 
