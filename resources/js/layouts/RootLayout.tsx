@@ -2,7 +2,7 @@ import { usePage } from "@inertiajs/react";
 import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 import { I18nProvider } from "#/lib/i18n/context";
-import { OverviewProvider } from "#/libs/overview-context";
+import { OverviewProvider } from "#/lib/overview-context";
 import type { DashboardOverview } from "#/types/hub";
 
 interface RootProps {

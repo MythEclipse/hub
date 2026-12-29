@@ -52,7 +52,7 @@ export function AccessPanel({
               <dl className="grid grid-cols-1 gap-px border-b border-rule bg-rule sm:grid-cols-3">
                 <Value label={t.access.baseUrl} value={access.baseUrl} />
                 <Value label={t.access.model} value={access.model} />
-                <Value label={t.access.apiKey} value={access.apiKey} masked />
+                <Value label={t.access.apiKey} value={access.apiKey} />
               </dl>
 
               <pre className="overflow-x-auto bg-paper px-4 py-4 font-mono text-[11px] leading-[1.75] text-ink">
@@ -80,23 +80,11 @@ export function AccessPanel({
  * a masked key would force a visitor to open devtools to copy the thing the
  * page is offering them.
  */
-function Value({
-  label,
-  value,
-  masked = false,
-}: {
-  label: string;
-  value: string;
-  /** Reserved for a field that is not meant to be read at a glance. */
-  masked?: boolean;
-}) {
+function Value({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-1.5 bg-paper px-4 py-3">
       <dt className="field-label">{label}</dt>
-      <dd
-        className={`reading truncate text-[12px] text-ink ${masked ? "select-all" : ""}`}
-        title={value}
-      >
+      <dd className="reading select-all truncate text-[12px] text-ink" title={value}>
         {value}
       </dd>
     </div>

@@ -58,8 +58,8 @@
   --ink: #11140f;
   --ink-soft: #3a4137;
   --ink-faint: #59614f;
-  --rule: #c3bcab;
-  --rule-soft: #ddd7c8;
+  --rule: #cfc9ba;
+  --rule-soft: #e0dacb;
   --pass: #17683a;
   --fail: #ad2c20;
   --pending: #845710;
@@ -97,6 +97,7 @@
 
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
   }
 
   body {

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { cn } from "#/lib/cn";
+import { TONE_TEXT, type Tone } from "#/lib/tone";
 
 /**
  * A live oscilloscope trace, drawn on a canvas behind the hero monitor.
@@ -10,13 +11,7 @@ import { cn } from "#/lib/cn";
  * pauses when scrolled out of view, and draws a single static frame when the
  * visitor asked for reduced motion.
  */
-export function SignalScope({
-  tone,
-  className,
-}: {
-  tone: "pass" | "pending" | "fail" | "none";
-  className?: string;
-}) {
+export function SignalScope({ tone, className }: { tone: Tone; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -81,8 +76,6 @@ export function SignalScope({
 
       // Bright leading pixel cursor at the active edge of the trace.
       ctx.globalAlpha = 0.9;
-      ctx.fillStyle = "var(--accent, #c9f74f)";
-      if (ctx.fillStyle.startsWith("var")) ctx.fillStyle = color;
       ctx.fillRect(Math.floor(width / step) * step - step, prevY - 1, step, step + 2);
       ctx.globalAlpha = 1;
     };
@@ -117,19 +110,5 @@ export function SignalScope({
     };
   }, []);
 
-  return (
-    <canvas
-      ref={ref}
-      className={cn(
-        "block h-full w-full",
-        {
-          pass: "text-pass",
-          pending: "text-pending",
-          fail: "text-fail",
-          none: "text-ink-faint",
-        }[tone],
-        className,
-      )}
-    />
-  );
+  return <canvas ref={ref} className={cn("block h-full w-full", TONE_TEXT[tone], className)} />;
 }

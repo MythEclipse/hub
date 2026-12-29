@@ -4,18 +4,12 @@ import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "#/components/ui/brand-logo";
 import { Lamp } from "#/components/ui/form-primitives";
-import { countDegraded } from "#/lib/dashboard/format";
+import { countDegraded, TONE_TEXT } from "#/lib/dashboard/format";
 import { sheetVerdict } from "#/lib/dashboard/verdict";
+import { formatClock } from "#/lib/i18n/clock";
 import { useI18n, useLocalePath } from "#/lib/i18n/context";
 import { gsap, MOTION_QUERY, ScrollTrigger, useGSAP } from "#/lib/motion";
-import { useOverview } from "#/libs/overview-context";
-
-const TONE_CLASS = {
-  pass: "text-pass",
-  pending: "text-pending",
-  fail: "text-fail",
-  none: "text-ink-faint",
-} as const;
+import { useOverview } from "#/lib/overview-context";
 
 /**
  * The console's top bar.
@@ -31,13 +25,14 @@ export function SiteHeader() {
   const localePath = useLocalePath();
   const { url } = usePage();
   const pathname = url.split("?")[0];
-  const { theme, setTheme } = useTheme();
-  const [time, setTime] = useState("");
+  const { resolvedTheme, setTheme } = useTheme();
+  const [time, setTime] = useState(() => formatClock());
   const headerRef = useRef<HTMLElement>(null);
 
   const otherLocale = locale === "id" ? "en" : "id";
   const subpath = pathname.replace(/^\/(id|en)(?=\/|$)/, "") || "";
   const switchHref = `/${otherLocale}${subpath}`;
+  const onPortfolio = subpath === "";
 
   // Same query key as the hero and the ledger: one interval costs one request
   // rather than two independent pollers.
@@ -47,17 +42,11 @@ export function SiteHeader() {
   const degraded = countDegraded(data?.services ?? []);
 
   useEffect(() => {
-    const tick = () =>
-      setTime(
-        new Date().toLocaleTimeString(locale === "id" ? "id-ID" : "en-GB", {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      );
+    const tick = () => setTime(formatClock());
     tick();
     const id = setInterval(tick, 10000);
     return () => clearInterval(id);
-  }, [locale]);
+  }, []);
 
   // An unreachable API is not an idle system: without this the bar would read
   // "0 units" and a total outage would look like a quiet host.
@@ -101,6 +90,7 @@ export function SiteHeader() {
           hide.kill();
         };
       });
+      return () => mm.revert();
     },
     { scope: headerRef },
   );
@@ -122,15 +112,23 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-          <a href="#work" className={navLink}>
-            {t.nav.work}
-          </a>
-          <a href="#profile" className={navLink}>
-            {t.nav.profile}
-          </a>
-          <a href="#access" className={navLink}>
-            {t.nav.access}
-          </a>
+          {onPortfolio ? (
+            <>
+              <a href="#work" className={navLink}>
+                {t.nav.work}
+              </a>
+              <a href="#profile" className={navLink}>
+                {t.nav.profile}
+              </a>
+              <a href="#access" className={navLink}>
+                {t.nav.access}
+              </a>
+            </>
+          ) : (
+            <Link href={localePath("/")} className={navLink}>
+              {t.dashboard.returnTo}
+            </Link>
+          )}
           <Link
             href={localePath("/dashboard")}
             className="group ml-1 inline-flex items-center gap-1.5 rounded-full border border-rule px-3 py-1.5 text-[13px] text-ink transition-colors hover:border-ink"
@@ -148,7 +146,7 @@ export function SiteHeader() {
           <span className="hidden items-center gap-2 rounded-full border border-rule px-3 py-1.5 sm:flex">
             <Lamp tone={verdict.tone} />
             <span
-              className={`reading text-[10px] font-bold tracking-[0.08em] uppercase ${TONE_CLASS[verdict.tone]}`}
+              className={`reading text-[10px] font-bold tracking-[0.08em] uppercase ${TONE_TEXT[verdict.tone]}`}
             >
               {verdict.text}
             </span>
@@ -167,7 +165,7 @@ export function SiteHeader() {
           </Link>
           <button
             type="button"
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
             aria-label="Toggle theme"
             className="grid size-9 cursor-pointer place-items-center rounded-full border border-rule text-ink transition-colors hover:border-ink hover:bg-paper-raised"
           >

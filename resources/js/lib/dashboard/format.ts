@@ -1,4 +1,7 @@
+import type { Tone } from "../tone.ts";
 import type { Service } from "#/types/hub";
+
+export { TONE_TEXT, type Tone } from "../tone.ts";
 
 /**
  * A unit row's full state, and the three fields that decide a fault.
@@ -24,9 +27,6 @@ export type ServiceState = Pick<Service, "state" | "kind" | "result" | "schedule
  * outage is a defect, so `null` gets its own neutral tone instead of the healthy
  * one.
  */
-
-/** Semantic tone for a reading. `null` is neutral, never "healthy". */
-export type Tone = "pass" | "pending" | "fail" | "none";
 
 export function safeDur(us: number): string {
   if (us < 1000) return `${us}µs`;

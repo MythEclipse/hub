@@ -1,4 +1,5 @@
 import { cn } from "#/lib/cn";
+import { TONE_TEXT, type Tone } from "#/lib/tone";
 
 /**
  * The Signal Room atoms.
@@ -106,27 +107,14 @@ export function Stamp({ children }: { children: React.ReactNode }) {
  * the one element allowed to glow, and its behaviour is the page's heartbeat:
  * healthy burns steady, anything else pulses until it is looked at.
  */
-export function Lamp({
-  tone,
-  className,
-}: {
-  tone: "pass" | "fail" | "pending" | "none";
-  className?: string;
-}) {
-  const color = {
-    pass: "text-pass",
-    fail: "text-fail",
-    pending: "text-pending",
-    none: "text-ink-faint",
-  }[tone];
-
+export function Lamp({ tone, className }: { tone: Tone; className?: string }) {
   return (
     <span
       aria-hidden="true"
       className={cn(
         "lamp",
         tone === "fail" || tone === "pending" ? "lamp-pulse" : null,
-        color,
+        TONE_TEXT[tone],
         className,
       )}
     />

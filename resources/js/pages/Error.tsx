@@ -1,4 +1,4 @@
-import { Head } from "@inertiajs/react";
+import { Head, Link } from "@inertiajs/react";
 
 export default function Error({ status }: { status?: number }) {
   return (
@@ -13,12 +13,12 @@ export default function Error({ status }: { status?: number }) {
           className="pixel-art select-none"
         />
         <p className="field-label text-fail">no signal {"//"} not found</p>
-        <a
+        <Link
           href="/"
           className="inline-flex items-center rounded-full border border-rule px-5 py-2 font-mono text-[10px] font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:border-ink hover:bg-paper-raised"
         >
           return to signal room
-        </a>
+        </Link>
       </main>
     </>
   );

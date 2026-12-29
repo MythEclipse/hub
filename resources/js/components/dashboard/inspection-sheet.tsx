@@ -11,38 +11,29 @@ import {
   routerDetail,
   routerTone,
   type ServiceState,
-  safeDur,
   scheduleDetail,
   serviceLabel,
   serviceTone,
   type Tone,
+  TONE_TEXT,
   withTotal,
 } from "#/lib/dashboard/format";
 import { sheetVerdict } from "#/lib/dashboard/verdict";
+import { formatClock } from "#/lib/i18n/clock";
 import { interpolate } from "#/lib/i18n";
 import { useI18n, useLocalePath } from "#/lib/i18n/context";
 import { EASE, gsap, MOTION_QUERY, useGSAP } from "#/lib/motion";
-import { useOverview } from "#/libs/overview-context";
-
-const TONE_CLASS: Record<Tone, string> = {
-  pass: "text-pass",
-  pending: "text-pending",
-  fail: "text-fail",
-  none: "text-ink-faint",
-};
+import { useOverview } from "#/lib/overview-context";
 
 export function InspectionSheet() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const localePath = useLocalePath();
   const rootRef = useRef<HTMLDivElement>(null);
 
   // Same key as the header and the hero: one request serves the whole app.
   const { data, isError, isPending } = useOverview();
 
-  const checkedAt = new Date().toLocaleTimeString(locale === "id" ? "id-ID" : "en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const checkedAt = formatClock();
 
   const services = data?.services ?? [];
   // A oneshot rests in `inactive` by design, so counting `state !== "running"`
@@ -97,7 +88,7 @@ export function InspectionSheet() {
           </p>
           <p className="reading mt-4 flex items-center gap-2 text-[11px] font-bold">
             <Lamp tone={verdict.tone} />
-            <span className={TONE_CLASS[verdict.tone]}>{verdict.text}</span>
+            <span className={TONE_TEXT[verdict.tone]}>{verdict.text}</span>
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-4">
@@ -173,10 +164,7 @@ export function InspectionSheet() {
           detail={
             data?.llm.checkedAt != null
               ? interpolate(t.dashboard.routerChecked, {
-                  time: new Date(data.llm.checkedAt).toLocaleTimeString(
-                    locale === "id" ? "id-ID" : "en-GB",
-                    { hour: "2-digit", minute: "2-digit" },
-                  ),
+                  time: formatClock(data.llm.checkedAt),
                 })
               : null
           }
@@ -268,22 +256,27 @@ function Reading({
   children: React.ReactNode;
 }) {
   return (
-    <div className="dash-tile flex flex-col gap-1.5 bg-paper px-5 py-5">
+    <div className="dash-tile flex min-w-0 flex-col gap-1.5 bg-paper px-5 py-5">
       <FieldLabel>{label}</FieldLabel>
       <span
-        className={`reading text-[clamp(1.4rem,2.2vw,1.9rem)] leading-none font-bold ${TONE_CLASS[tone]}`}
+        title={typeof children === "string" ? children : undefined}
+        className={`reading truncate text-[clamp(1.4rem,2.2vw,1.9rem)] leading-none font-bold ${TONE_TEXT[tone]}`}
       >
         {children}
       </span>
       {pct != null && (
         <div className="mt-1 h-1 w-full bg-rule-soft">
           <div
-            className={`h-full bg-current transition-[width] duration-500 ${TONE_CLASS[tone]}`}
+            className={`h-full bg-current transition-[width] duration-500 ${TONE_TEXT[tone]}`}
             style={{ width: `${Math.max(0, Math.min(100, pct))}%` }}
           />
         </div>
       )}
-      {detail && <span className="reading mt-0.5 text-[10px] text-ink-faint">{detail}</span>}
+      {detail && (
+        <span title={detail} className="reading mt-0.5 truncate text-[10px] text-ink-faint">
+          {detail}
+        </span>
+      )}
     </div>
   );
 }
@@ -294,21 +287,16 @@ function ServiceRow({
   service: ServiceState & { name: string; hosts: readonly string[] };
 }) {
   const tone = serviceTone(service);
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const nextRun = service.schedule
-    ? scheduleDetail(service.schedule, (stamp) =>
-        new Date(stamp).toLocaleTimeString(locale === "id" ? "id-ID" : "en-GB", {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      )
+    ? scheduleDetail(service.schedule, (stamp) => formatClock(stamp))
     : null;
 
   return (
     <li className="dash-row grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 border-b border-rule-soft px-1 py-3 transition-colors hover:bg-paper-raised sm:grid-cols-[minmax(160px,240px)_120px_minmax(0,1fr)_auto_auto] sm:px-3">
       <span className="reading truncate text-[13px] font-bold">{service.name}</span>
 
-      <span className={`reading flex items-center gap-2 text-[11px] ${TONE_CLASS[tone]}`}>
+      <span className={`reading flex items-center gap-2 text-[11px] ${TONE_TEXT[tone]}`}>
         <Lamp tone={tone} />
         {serviceLabel(service, {
           running: t.status.running,
@@ -341,9 +329,4 @@ function ServiceRow({
       )}
     </li>
   );
-}
-
-/** Exported for the trace panel below the ledger. */
-export function traceDuration(us: number) {
-  return safeDur(us);
 }

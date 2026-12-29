@@ -268,7 +268,6 @@ pub fn default_head() -> Head {
                 .sizes("180x180"),
         )
         .manifest("/site.webmanifest?v=2")
-        .preconnect("https://fonts.bunny.net")
 }
 
 #[cfg(test)]
