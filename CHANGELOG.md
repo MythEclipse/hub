@@ -1,3 +1,10 @@
+## [1.7.11](https://github.com/MythEclipse/hub/compare/v1.7.10...v1.7.11) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** override minimatch to 11.0.31 to clear GHSA-p9q2-3w37-w9wr ([5bbef46](https://github.com/MythEclipse/hub/commit/5bbef4683aa77390282fc9dde4a4ac8e0163275f))
+
 ## [1.7.10](https://github.com/MythEclipse/hub/compare/v1.7.9...v1.7.10) (2026-12-29)
 
 ## [1.7.9](https://github.com/MythEclipse/hub/compare/v1.7.8...v1.7.9) (2026-12-28)
