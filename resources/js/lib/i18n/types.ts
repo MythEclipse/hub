@@ -27,7 +27,10 @@ export interface Messages {
   };
   hero: {
     statement: string;
+    scroll: string;
   };
+  /** The background ticker strip — one short word per item. */
+  ticker: readonly string[];
   nav: {
     work: string;
     profile: string;

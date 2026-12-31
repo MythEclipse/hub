@@ -19,7 +19,13 @@ export function AccessPanel({ access }: { access: PublicAccess | null }) {
   if (!access) return null;
 
   return (
-    <section id="access" className="rule-section pt-10 pb-12 sm:pt-12 sm:pb-16">
+    <section
+      id="access"
+      className="relative rule-section band--recess pt-10 pb-12 sm:pt-14 sm:pb-16"
+    >
+      <span aria-hidden="true" className="band-index">
+        04
+      </span>
       <div className={HANG}>
         <FieldLabel>{t.access.heading}</FieldLabel>
         <p className="mt-3 max-w-[68ch] text-[15px] leading-[1.6] text-ink-muted">
@@ -37,7 +43,7 @@ export function AccessPanel({ access }: { access: PublicAccess | null }) {
           <CopyButton text={access.curl} />
         </div>
 
-        <pre className="mt-3 overflow-x-auto bg-recess px-4 py-4 font-mono text-[11px] leading-[1.75] text-ink">
+        <pre className="mt-3 overflow-x-auto border border-rule bg-surface px-4 py-4 font-mono text-[11px] leading-[1.75] text-ink transition-colors duration-200 hover:border-rule-strong">
           <code>
             <span aria-hidden="true" className="text-signal-text select-none">
               ${" "}
@@ -100,7 +106,7 @@ function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={copy}
-      className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-rule-strong px-3 font-mono text-[11px] font-semibold tracking-[0.10em] text-ink uppercase"
+      className="control inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-rule-strong px-3 font-mono text-[11px] font-semibold tracking-[0.10em] text-ink uppercase"
     >
       {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
       <span role="status" aria-live="polite">

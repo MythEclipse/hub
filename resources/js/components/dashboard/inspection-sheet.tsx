@@ -1,7 +1,9 @@
 import { Link } from "@inertiajs/react";
+import { useRef } from "react";
 import { SignalScope } from "#/components/motion/signal-scope";
 import { cn } from "#/lib/cn";
 import {
+  ChangedValue,
   CheckMark,
   FieldLabel,
   PosterVerdict,
@@ -29,7 +31,9 @@ import { sheetVerdict } from "#/lib/dashboard/verdict";
 import { interpolate } from "#/lib/i18n";
 import { formatClock } from "#/lib/i18n/clock";
 import { useI18n, useLocalePath } from "#/lib/i18n/context";
+import { EASE, gsap, MOTION_QUERY, useGSAP } from "#/lib/motion";
 import { useOverview } from "#/lib/overview-context";
+import { useNewRows } from "#/lib/use-data-change";
 import type { Service } from "#/types/hub";
 
 const pct = (v: number) => `${v.toFixed(1)}%`;
@@ -40,12 +44,14 @@ const pct = (v: number) => `${v.toFixed(1)}%`;
  * Opens straight into the poster verdict — no display intro before the reading —
  * followed by threshold gauges, router readouts and one ruled service ledger.
  * The header, the hero and this sheet all read `sheetVerdict` from the same
- * 15s overview state, so the three can never disagree.
+ * 15s overview state, so the three can never disagree. GSAP deals the sheet
+ * in once on arrival, then only changed figures and newly inserted rows move.
  */
 export function InspectionSheet() {
   const { t } = useI18n();
   const localePath = useLocalePath();
   const { data, isError, isPending, refresh } = useOverview();
+  const rootRef = useRef<HTMLDivElement>(null);
 
   const checkedAt = formatClock();
   const services = data?.services ?? [];
@@ -78,14 +84,43 @@ export function InspectionSheet() {
   const disk = hasData ? (data.node.disk ?? null) : null;
   const routerToneValue = hasData ? routerTone(data.llm.reachable) : "none";
 
+  // One load choreography: the head lands, the tiles deal in, the service
+  // rows settle in reading order. Motion-permitted only; reduced motion shows
+  // the finished sheet with nothing hidden.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_QUERY, () => {
+        const tl = gsap.timeline({ defaults: { ease: EASE.out } });
+        tl.from(".dash-head", { y: 18, opacity: 0, duration: 0.55 })
+          .from(".dash-tile", { y: 18, opacity: 0, duration: 0.5, stagger: 0.05 }, "-=0.35")
+          .from(".dash-row", { y: 8, opacity: 0, duration: 0.3, stagger: 0.012 }, "-=0.3");
+        return () => tl.kill();
+      });
+      return () => mm.revert();
+    },
+    { scope: rootRef },
+  );
+
   return (
-    <>
+    <div ref={rootRef} className="flex w-full flex-1 flex-col">
       {/* ── 1. Poster verdict ─────────────────────────────────── */}
-      <section className="rule-section flex flex-col gap-6 pt-8 pb-8">
-        <div className="flex flex-wrap items-start justify-between gap-6">
+      <section className="rule-section relative flex flex-col gap-6 pt-8 pb-8">
+        <span aria-hidden="true" className="band-index">
+          01
+        </span>
+        <div className="dash-head flex flex-wrap items-start justify-between gap-6">
           <PosterVerdict
             as="h1"
-            value={hasData ? healthy : "—"}
+            value={
+              hasData ? (
+                <ChangedValue id="dash-healthy" value={healthy}>
+                  {healthy}
+                </ChangedValue>
+              ) : (
+                "—"
+              )
+            }
             total={hasData ? total : undefined}
             verdict={verdict.text}
             tone={verdict.tone}
@@ -105,14 +140,19 @@ export function InspectionSheet() {
           </div>
         </div>
 
-        {/* One static quantized trace in the recess: no canvas loop. */}
-        <div aria-hidden="true" className="h-7 bg-recess px-3 py-1">
+        <div
+          aria-hidden="true"
+          className="relative h-10 border-y border-rule-soft bg-recess px-3 py-1.5"
+        >
           <SignalScope tone={tone} />
         </div>
       </section>
 
       {/* ── 2. Threshold gauges + router readouts ─────────────── */}
-      <section className="rule-section pt-6 pb-8">
+      <section className="rule-section relative band--surface pt-6 pb-8">
+        <span aria-hidden="true" className="band-index">
+          02
+        </span>
         <div className="hairline-cells grid-cols-1 sm:grid-cols-3">
           <ThresholdGauge
             label={t.dashboard.cpu}
@@ -124,7 +164,7 @@ export function InspectionSheet() {
                 ? interpolate(t.dashboard.ofCores, { n: data.node.cpuCores })
                 : undefined
             }
-            className="px-4 py-4"
+            className="dash-tile px-4 py-4"
           />
           <ThresholdGauge
             label={t.dashboard.ram}
@@ -137,7 +177,7 @@ export function InspectionSheet() {
                   undefined)
                 : undefined
             }
-            className="px-4 py-4"
+            className="dash-tile px-4 py-4"
           />
           <ThresholdGauge
             label={t.dashboard.disk}
@@ -150,7 +190,7 @@ export function InspectionSheet() {
                     .total ?? undefined)
                 : undefined
             }
-            className="px-4 py-4"
+            className="dash-tile px-4 py-4"
           />
         </div>
 
@@ -187,13 +227,19 @@ export function InspectionSheet() {
       </section>
 
       {/* ── 3. Service ledger ─────────────────────────────────── */}
-      <section className="rule-section flex flex-1 flex-col pt-6 pb-8">
+      <section className="rule-section relative flex flex-1 flex-col pt-6 pb-8">
+        <span aria-hidden="true" className="band-index">
+          03
+        </span>
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div className="flex flex-wrap items-baseline gap-3">
             <FieldLabel>{t.dashboard.services}</FieldLabel>
             {hasData ? (
               <span className="reading text-[11px] text-ink-dim">
-                {healthy} {interpolate(t.status.servicesRunning, { n: total })}
+                <ChangedValue id="dash-service-summary" value={healthy}>
+                  {healthy}
+                </ChangedValue>{" "}
+                {interpolate(t.status.servicesRunning, { n: total })}
               </span>
             ) : (
               <span className="no-data">{noDataWord}</span>
@@ -228,13 +274,16 @@ export function InspectionSheet() {
       </section>
 
       {/* ── 4. Compact footer ─────────────────────────────────── */}
-      <footer className="rule-section flex flex-wrap items-center justify-between gap-3 pt-6 pb-8">
+      <footer className="rule-section band--recess relative flex flex-wrap items-center justify-between gap-3 pt-6 pb-8">
+        <span aria-hidden="true" className="band-index">
+          04
+        </span>
         <p className="field-label">{interpolate(t.footer.built, { id: t.form.id })}</p>
         <p className="field-label">
           {t.subject.degree} — {t.subject.role}
         </p>
       </footer>
-    </>
+    </div>
   );
 }
 
@@ -253,7 +302,7 @@ function RouterReading({
   detail?: string;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-2 px-4 py-4">
+    <div className="dash-tile flex min-w-0 flex-col gap-2 px-4 py-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <FieldLabel>{label}</FieldLabel>
         {value == null && <span className="no-data">{noDataLabel}</span>}
@@ -267,7 +316,9 @@ function RouterReading({
         </div>
       ) : (
         <span className={cn("reading truncate text-[15px] font-semibold", TONE_TEXT[tone])}>
-          {value}
+          <ChangedValue id={`router-${label}`} value={value}>
+            {value}
+          </ChangedValue>
         </span>
       )}
       {detail && <span className="reading text-[11px] text-ink-dim">{detail}</span>}
@@ -278,6 +329,29 @@ function RouterReading({
 /** One ruled ledger, grouped by the unit's own `kind` (daemon / timer-oneshot). */
 function ServiceLedger({ services, words }: { services: readonly Service[]; words: StatusWords }) {
   const groups = groupServices(services);
+  const fresh = useNewRows(services);
+  const freshKey = [...fresh].sort().join(",");
+
+  // Only newly inserted rows on a 15s poll get the GSAP arrival; the first
+  // snapshot arrives with the sheet's dash-row load choreography instead.
+  useGSAP(
+    () => {
+      if (!freshKey) return;
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_QUERY, () => {
+        const els = gsap.utils.toArray<HTMLElement>("[data-new-row]");
+        if (els.length === 0) return;
+        const tween = gsap.fromTo(
+          els,
+          { opacity: 0, y: -10, scale: 0.98 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.32, stagger: 0.03, ease: EASE.out },
+        );
+        return () => tween.kill();
+      });
+      return () => mm.revert();
+    },
+    { dependencies: [freshKey] },
+  );
 
   return (
     <div className="mt-6 flex flex-col gap-8">
@@ -286,7 +360,12 @@ function ServiceLedger({ services, words }: { services: readonly Service[]; word
           <FieldLabel>{group.key === "scheduled" ? words.scheduled : words.running}</FieldLabel>
           <ul className="mt-2 flex flex-col">
             {group.items.map((service) => (
-              <ServiceRow key={service.name} service={service} words={words} />
+              <ServiceRow
+                key={service.name}
+                service={service}
+                words={words}
+                isNew={fresh.has(service.name)}
+              />
             ))}
           </ul>
         </div>
@@ -298,9 +377,11 @@ function ServiceLedger({ services, words }: { services: readonly Service[]; word
 function ServiceRow({
   service,
   words,
+  isNew,
 }: {
   service: ServiceState & { name: string; hosts: readonly string[] };
   words: StatusWords;
+  isNew: boolean;
 }) {
   const { t } = useI18n();
   const tone = serviceTone(service);
@@ -309,7 +390,8 @@ function ServiceRow({
   return (
     <RuleRow
       as="li"
-      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(112px,156px)_minmax(84px,120px)_auto]"
+      data-new-row={isNew ? "" : undefined}
+      className="service-row dash-row grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(112px,156px)_minmax(84px,120px)_auto]"
     >
       <span
         className="reading min-w-0 truncate text-[13px] font-semibold text-ink"

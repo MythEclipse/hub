@@ -1,23 +1,25 @@
 import { Link, usePage } from "@inertiajs/react";
-import { Moon, Sun } from "lucide-react";
+import { ArrowUpRight, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "#/components/ui/brand-logo";
 import { Lamp } from "#/components/ui/form-primitives";
 import { countDegraded, TONE_TEXT } from "#/lib/dashboard/format";
 import { sheetVerdict } from "#/lib/dashboard/verdict";
 import { formatClock } from "#/lib/i18n/clock";
 import { useI18n, useLocalePath } from "#/lib/i18n/context";
-import { useOverview } from "#/lib/overview-context";
 import { cn } from "#/lib/cn";
+import { gsap, MOTION_QUERY, ScrollTrigger, useGSAP } from "#/lib/motion";
+import { useOverview } from "#/lib/overview-context";
 
 /**
  * The console's top bar.
  *
- * Static, 64px, on every screen: the form number, the nav, the live lamp and
- * its verdict word, the clock, the locale switch and the theme toggle. The
+ * Every screen shares the same head: the form number, the nav, the live lamp
+ * and its verdict word, the clock, the locale switch and the theme toggle. The
  * lamp reports the same verdict the hero and the dashboard read, so the three
- * can never disagree. Controls keep a 44px hit area.
+ * can never disagree. GSAP slides the bar out of the way on scroll down and
+ * returns it on scroll up; with reduced motion it simply stays put.
  */
 export function SiteHeader() {
   const { t, locale } = useI18n();
@@ -26,6 +28,7 @@ export function SiteHeader() {
   const pathname = url.split("?")[0];
   const { resolvedTheme, setTheme } = useTheme();
   const [time, setTime] = useState(() => formatClock());
+  const headerRef = useRef<HTMLElement>(null);
 
   const otherLocale = locale === "id" ? "en" : "id";
   const subpath = pathname.replace(/^\/(id|en)(?=\/|$)/, "") || "";
@@ -58,15 +61,53 @@ export function SiteHeader() {
     t.status,
   );
 
+  useGSAP(
+    () => {
+      const el = headerRef.current;
+      if (!el) return;
+
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_QUERY, () => {
+        const hide = gsap.to(el, {
+          yPercent: -115,
+          duration: 0.35,
+          ease: "power2.out",
+          paused: true,
+        });
+        const trigger = ScrollTrigger.create({
+          start: 0,
+          end: "max",
+          onUpdate: (self) => {
+            if (self.scroll() < 72) {
+              hide.reverse();
+              return;
+            }
+            if (self.direction === 1) hide.play();
+            else hide.reverse();
+          },
+        });
+        return () => {
+          trigger.kill();
+          hide.kill();
+        };
+      });
+      return () => mm.revert();
+    },
+    { scope: headerRef },
+  );
+
   return (
-    <header className="sticky top-0 z-50 border-b-2 border-rule bg-ground">
+    <header ref={headerRef} className="sticky top-0 z-50 border-b-2 border-rule bg-ground">
       <div className="mx-auto flex min-h-16 max-w-[1320px] flex-wrap items-center justify-between gap-x-4 px-5 sm:px-8 md:h-16 md:flex-nowrap">
         <Link
           href={localePath("/")}
           aria-current={onPortfolio ? "page" : undefined}
-          className="inline-flex min-h-11 items-center gap-3 no-underline"
+          className="group inline-flex min-h-11 items-center gap-3 no-underline transition-colors hover:text-ink"
         >
-          <BrandLogo size={36} className="border border-rule" />
+          <BrandLogo
+            size={36}
+            className="border border-rule transition-transform duration-150 group-hover:scale-105"
+          />
           <span className="flex flex-col leading-tight">
             <span className="font-mono text-[11px] font-semibold tracking-[0.10em] text-ink">
               {t.form.id}
@@ -99,9 +140,14 @@ export function SiteHeader() {
           <Link
             href={localePath("/dashboard")}
             aria-current={onPortfolio ? undefined : "page"}
-            className="nav-link px-2 whitespace-nowrap text-ink-muted"
+            className="group nav-link gap-1.5 px-2 whitespace-nowrap text-ink-muted"
           >
             {t.nav.dashboard}
+            <ArrowUpRight
+              size={13}
+              aria-hidden="true"
+              className="link-arrow--up-right shrink-0 text-ink-dim"
+            />
           </Link>
         </nav>
 

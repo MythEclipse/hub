@@ -1,10 +1,13 @@
 @import "tailwindcss";
 @source "../js";
 
-/* Two self-hosted voices: Geist for the human sentence, Geist Mono for the
-   machine reading. Both come from the project's own dependency tree. */
+/* Three self-hosted voices, all from the project's own dependency tree:
+   Instrument Serif for the editorial voice, Geist for prose, Geist Mono for
+   every label and machine reading. */
 @import "@fontsource-variable/geist-mono";
 @import "@fontsource-variable/geist";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -30,23 +33,34 @@
   --color-signal-edge: #101924;
   --color-focus: #7a4a00;
 
+  /* Fixed project identity hues: the same tag reads on ink and on paper. */
+  --color-tag-yellow: #e2b93d;
+  --color-tag-cyan: #2fa8bd;
+  --color-tag-green: #2f9e5f;
+  --color-tag-magenta: #c74f96;
+  --color-tag-red: #d23f31;
+  --color-tag-blue: #3d6fd4;
+
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
 
   --spacing: 4px;
 
-  --text-display: clamp(2.75rem, 1.4rem + 5.6vw, 6.25rem);
-  --text-display--font-weight: 600;
-  --text-display--line-height: 0.94;
-  --text-display--letter-spacing: -0.045em;
+  --text-display: clamp(3.6rem, 9vw, 8.6rem);
+  --text-display--font-weight: 400;
+  --text-display--line-height: 0.84;
+  --text-display--letter-spacing: -0.02em;
   --text-poster: clamp(4.5rem, 2rem + 10vw, 8.5rem);
   --text-poster--font-weight: 500;
   --text-poster--line-height: 0.9;
   --text-poster--letter-spacing: -0.06em;
-  --text-h2: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
-  --text-h2--line-height: 1.1;
-  --text-h2--letter-spacing: -0.025em;
-  --text-h3: 1.25rem;
+  --text-h2: clamp(2.2rem, 4.6vw, 4.2rem);
+  --text-h2--line-height: 0.95;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h3: clamp(1.9rem, 3.2vw, 2.9rem);
+  --text-h3--line-height: 0.95;
+  --text-h3--letter-spacing: -0.01em;
   --text-lead: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
   --text-lead--line-height: 1.5;
   --text-body: 15px;
@@ -55,6 +69,14 @@
   --text-label: 11px;
   --text-label--font-weight: 600;
   --text-label--letter-spacing: 0.1em;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-press: 120ms;
+  --dur-arrow: 150ms;
+  --dur-hover: 180ms;
+  --dur-row: 320ms;
 
   --radius-stamp: 2px;
   --radius-control: 999px;
@@ -108,6 +130,12 @@
     scroll-margin-top: 80px;
   }
 
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
   ::selection {
     background: var(--color-signal);
     color: var(--color-signal-ink);
@@ -137,6 +165,37 @@
   .prose {
     @apply max-w-[68ch] text-[15px] leading-[1.6] text-ink-muted;
   }
+}
+
+/* ── Ground grid & surface bands ─────────────────────────────── */
+.grid-lines {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-rule) 62%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-rule) 62%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 72px 72px;
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 88%);
+}
+
+.band--surface {
+  background: var(--color-surface);
+}
+
+.band--recess {
+  background: var(--color-recess);
+}
+
+.instrument-panel {
+  position: relative;
+  border: 1px solid var(--color-rule);
+  background: var(--color-surface);
 }
 
 /* ── The vertical spine ────────────────────────────────────────
@@ -169,6 +228,49 @@
   }
 }
 
+/* A static calibration ruler on the left of the spine fills the margin with
+   measured ticks instead of empty ground. */
+.spine-scale {
+  display: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--spine-x) - 24px);
+  width: 14px;
+  background: repeating-linear-gradient(to bottom, var(--color-rule) 0 1px, transparent 1px 32px);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 48px,
+    #000 calc(100% - 48px),
+    transparent
+  );
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.band-index {
+  display: none;
+  position: absolute;
+  top: 2.25rem;
+  left: calc(var(--spine-x) - 76px);
+  width: 40px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--color-ink-dim);
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .spine-scale,
+  .band-index {
+    display: block;
+  }
+}
+
 .carriage {
   position: absolute;
   top: 0;
@@ -177,6 +279,7 @@
   height: 48px;
   background: var(--color-signal);
   outline: 1px solid var(--color-signal-edge);
+  box-shadow: 0 0 12px color-mix(in oklab, var(--color-signal) 45%, transparent);
   pointer-events: none;
 }
 
@@ -195,6 +298,54 @@
         top: calc(100% - 48px);
       }
     }
+  }
+}
+
+/* ── Headline masks ─────────────────────────────────────────────
+   GSAP lifts each inner line out of its clip on boot. Without JS or under
+   reduced motion the lines simply read in place. */
+.line-mask {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.line-inner {
+  display: block;
+  will-change: transform;
+}
+
+/* ── The ticker ────────────────────────────────────────────────
+   Two identical groups translate by half the track for a seamless loop;
+   hover pauses it, and reduced motion stops it at the first frame. */
+.marquee {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee 34s linear infinite;
+}
+
+.marquee:hover .marquee__track {
+  animation-play-state: paused;
+}
+
+.marquee__group {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
   }
 }
 
@@ -246,8 +397,7 @@
   -webkit-text-stroke: 1.5px var(--color-ink-dim);
 }
 
-/* ── Threshold gauge ───────────────────────────────────────────
-   The tick marks 80%: the reading answers "how far against a threshold". */
+/* ── Threshold gauge ─────────────────────────────────────────── */
 .gauge {
   position: relative;
   width: 100%;
@@ -259,6 +409,7 @@
 .gauge__fill {
   height: 100%;
   background: currentColor;
+  transition: width 500ms var(--ease-in-out);
 }
 
 .gauge::after {
@@ -272,7 +423,9 @@
   pointer-events: none;
 }
 
-/* ── Drawn instrument atoms ──────────────────────────────────── */
+/* ── Drawn instrument atoms ────────────────────────────────────
+   The lamp glows because a lamp physically glows; a fault or pending lamp
+   pulses until it is looked at. */
 .lamp {
   display: inline-block;
   width: 8px;
@@ -280,17 +433,50 @@
   flex-shrink: 0;
   border-radius: 999px;
   background: currentColor;
+  box-shadow: 0 0 0 3px color-mix(in oklab, currentColor 18%, transparent);
 }
 
 .lamp--live {
   background: var(--color-signal);
   outline: 1px solid var(--color-signal-edge);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-signal) 22%, transparent);
+}
+
+.lamp-pulse {
+  animation: lamp-pulse 1.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes lamp-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 50%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
 }
 
 .stamp {
   display: inline-block;
   border-radius: var(--radius-stamp);
   transform: rotate(-2.5deg);
+  animation: stamp-set 420ms cubic-bezier(0.2, 0, 0, 1) 500ms both;
+}
+
+@keyframes stamp-set {
+  0% {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.16);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-2.5deg) scale(1);
+  }
 }
 
 .skip-link {
@@ -352,11 +538,92 @@
   text-transform: uppercase;
 }
 
+/* Tactile feedback: hover is gated so it never sticks on touch. */
 @media (hover: hover) {
+  .nav-link {
+    transition:
+      color var(--dur-hover) ease,
+      border-bottom-color var(--dur-hover) ease,
+      background-color var(--dur-hover) ease;
+  }
   .nav-link:hover {
-    border-bottom-color: var(--color-rule-strong);
+    border-bottom-color: var(--color-ink);
     color: var(--color-ink);
   }
+  .control {
+    transition:
+      background-color var(--dur-hover) ease,
+      border-color var(--dur-hover) ease,
+      color var(--dur-hover) ease,
+      scale var(--dur-press) var(--ease-out);
+  }
+  .control:hover {
+    border-color: var(--color-rule-strong);
+    background-color: var(--color-surface);
+  }
+  .cta {
+    transition:
+      background-color var(--dur-hover) ease,
+      color var(--dur-hover) ease,
+      border-color var(--dur-hover) ease,
+      scale var(--dur-press) var(--ease-out);
+  }
+  .cta:hover {
+    background-color: var(--color-ink);
+    color: var(--color-ground);
+    border-color: var(--color-ink);
+  }
+  .cta__icon,
+  .link-arrow {
+    transition: translate var(--dur-arrow) var(--ease-out);
+  }
+  .cta:hover .cta__icon,
+  .group:hover .link-arrow {
+    translate: 3px 0;
+  }
+  .group:hover .link-arrow--up-right {
+    translate: 3px -3px;
+  }
+  .project-panel {
+    transition: background-color 220ms ease;
+  }
+  .project-panel:hover {
+    background: var(--color-surface);
+  }
+  .project-panel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--panel-tag, var(--color-signal));
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 320ms var(--ease-snap);
+  }
+  .project-panel:hover::before {
+    transform: scaleX(1);
+  }
+  .service-row,
+  .claim-row {
+    transition: background-color var(--dur-hover) ease;
+  }
+  .service-row:hover,
+  .claim-row:hover {
+    background-color: var(--color-surface);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-ink-dim);
+  }
+}
+
+.cta:active,
+.control:active,
+.nav-link:active,
+.project-panel a:active {
+  scale: 0.97;
+  transition-duration: var(--dur-press);
 }
 
 ::-webkit-scrollbar {
@@ -374,15 +641,134 @@
   background: var(--color-rule-strong);
 }
 
+/* ── The work ledger ───────────────────────────────────────────
+   Stacked 2-column grid below 1024px and under reduced motion; on a wide
+   screen with motion allowed, GSAP pins the stage and translates the track. */
+.ledger-pin {
+  padding-top: 4rem;
+  padding-bottom: 4rem;
+}
+
+.ledger-track {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .ledger-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ledger-progress {
+  display: none;
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .ledger-pin {
+    display: flex;
+    height: 100svh;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    padding-top: 5.5rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .ledger-viewport {
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 72px,
+      #000 calc(100% - 72px),
+      transparent 100%
+    );
+  }
+
+  .ledger-track {
+    display: flex;
+    width: max-content;
+    gap: 20px;
+    padding-right: calc(max(0px, (100vw - 1320px) / 2) + 32px);
+    padding-left: calc(max(0px, (100vw - 1320px) / 2) + 32px);
+  }
+
+  .project-panel {
+    width: min(68vw, 560px);
+    flex-shrink: 0;
+  }
+
+  .ledger-progress {
+    display: block;
+  }
+}
+
+/* ── Project panel ───────────────────────────────────────────── */
+.project-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border: 1px solid var(--color-rule);
+  background: var(--color-ground);
+  padding: 1.75rem;
+}
+
+/* ── Changed telemetry cells ───────────────────────────────────
+   GSAP animates only values that changed on a poll tick; the amber underline
+   is the same "on air / now" mark as the spine carriage. */
+[data-value] {
+  position: relative;
+  display: inline-block;
+}
+
+[data-value].is-changed::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 2px;
+  background: var(--color-signal);
+  animation: value-underline 600ms ease-out both;
+  pointer-events: none;
+}
+
+@keyframes value-underline {
+  0% {
+    opacity: 1;
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  40% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
 /* ── Pixelated brand surfaces ────────────────────────────────── */
 .pixel-art {
   image-rendering: pixelated;
 }
 
+.wordmark {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(2rem, 11vw, 10.5rem);
+  line-height: 0.78;
+  letter-spacing: -0.03em;
+  color: color-mix(in oklab, var(--color-ink) 15%, transparent);
+  white-space: nowrap;
+}
+
 /* ── Reduced motion ───────────────────────────────────────────
    Final-state kill switch: `!important` is deliberate so it beats any
-   component declaration, keeps every word visible, parks the carriage on the
-   verdict band and holds the stamp askew without animating it. */
+   component declaration, keeps every word visible, parks the carriage and
+   holds the stamp askew without animating it. */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -398,6 +784,8 @@
     translate: none !important;
     /* biome-ignore lint/complexity/noImportantStyles: must win the cascade for accessibility */
     scale: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: must win the cascade for accessibility */
+    clip-path: none !important;
     /* biome-ignore lint/complexity/noImportantStyles: must win the cascade for accessibility */
     transition-duration: 0.01ms !important;
     /* biome-ignore lint/complexity/noImportantStyles: must win the cascade for accessibility */

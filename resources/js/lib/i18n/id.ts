@@ -12,7 +12,17 @@ export const id = {
   hero: {
     statement:
       "Halaman ini disajikan dari mesin yang sama yang ia ukur. Angka-angkanya langsung, bukan tangkapan layar.",
+    scroll: "Gulir untuk memeriksa",
   },
+  ticker: [
+    "Backend",
+    "Infrastruktur",
+    "Rust",
+    "TypeScript",
+    "Systemd",
+    "Self-hosted",
+    "Langsung dari host",
+  ],
   nav: {
     work: "Karya",
     profile: "Profil",
