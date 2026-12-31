@@ -100,6 +100,19 @@ export interface StatusWords {
 }
 
 /**
+ * Splits the ledger by the unit's own `kind`: daemons first, then timer-driven
+ * oneshots. Grouping is presentation, never a judgement about health.
+ */
+export function groupServices<S extends ServiceState>(
+  services: readonly S[],
+): { key: "running" | "scheduled"; items: readonly S[] }[] {
+  return [
+    { key: "running" as const, items: services.filter((s) => s.kind !== "oneshot") },
+    { key: "scheduled" as const, items: services.filter((s) => s.kind === "oneshot") },
+  ].filter((group) => group.items.length > 0);
+}
+
+/**
  * How a unit should be named in the ledger.
  *
  * "inactive" is a systemd mechanism, not a description of anything, and it is

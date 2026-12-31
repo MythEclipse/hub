@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { globSync } from "node:fs";
 import { describe, it } from "node:test";
 import { en } from "./i18n/en.ts";
 import { id } from "./i18n/id.ts";
@@ -133,5 +135,85 @@ describe("dictionaries are structurally identical", () => {
       assert.ok(enKeys.has(k), `en is missing "${k}"`);
     }
     assert.ok(DEFAULT_LOCALE);
+  });
+});
+
+/**
+ * Keys passed as a whole slice to a helper rather than addressed directly.
+ * Everything else must appear as a `t.<group>.<key>` (or `m.<group>.<key>` in
+ * a test) somewhere in the tree, or it is dead copy from a retired surface.
+ */
+const INDIRECT_KEYS = new Set([
+  "status.unreachable",
+  "status.noServices",
+  "status.degraded",
+  "status.aboveThreshold",
+  "status.allOperational",
+  "status.running",
+  "status.scheduled",
+  "status.completed",
+  "status.unknown",
+  "dashboard.routerReachable",
+  "dashboard.routerUnreachable",
+]);
+
+const dictionaryLeaves = (obj: unknown, prefix = ""): string[] => {
+  if (typeof obj !== "object" || obj === null) return [prefix];
+  return Object.entries(obj).flatMap(([k, v]) =>
+    dictionaryLeaves(v, prefix ? `${prefix}.${k}` : k),
+  );
+};
+
+const sourceFiles = (includeCopyTest = false) =>
+  globSync("resources/js/**/*.{ts,tsx}", { cwd: process.cwd() }).filter(
+    (path) =>
+      !/^resources\/js\/lib\/i18n\/(en|id|types|index)\.ts$/.test(path) &&
+      (includeCopyTest || path !== "resources/js/lib/i18n.copy.test.ts"),
+  );
+
+describe("copy is live and unhardcoded", () => {
+  it("renders every key in the dictionary somewhere", () => {
+    const source = sourceFiles(true)
+      .map((path) => readFileSync(path, "utf8"))
+      .join("\n");
+    const dead = dictionaryLeaves(en).filter(
+      (key) => !INDIRECT_KEYS.has(key) && !source.includes(key),
+    );
+    assert.deepEqual(dead, [], `unused i18n keys: ${dead.join(", ")}`);
+  });
+
+  it("keeps user-facing strings out of components and SEO copy", () => {
+    for (const path of sourceFiles()) {
+      const contents = readFileSync(path, "utf8");
+      assert.doesNotMatch(contents, /linkedin\.com\/in\/mytheclipse/, `${path} hardcodes the LinkedIn label`);
+      assert.doesNotMatch(contents, /host1760805970/, `${path} exposes an opaque host in user-facing copy`);
+      assert.doesNotMatch(contents, /label:\s*"(Live|Source)"/, `${path} couples display copy to an English link label`);
+      assert.doesNotMatch(contents, /noDataLabel\s*=\s*"NO DATA"/, `${path} hardcodes an English no-data label`);
+      assert.doesNotMatch(
+        contents,
+        /locale\s*===\s*"id"\s*\?\s*"[^"]*\s[^"]*"/,
+        `${path} branches on locale for prose instead of i18n`,
+      );
+    }
+    // SEO copy lives in Rust; only the opaque host must stay out of it.
+    // The LinkedIn URL in JSON-LD `sameAs` is canonical structured data.
+    const seo = readFileSync("src/http/seo.rs", "utf8");
+    assert.doesNotMatch(seo, /host1760805970/, "src/http/seo.rs exposes an opaque host in user-facing copy");
+  });
+
+  it("writes the operational prose natively in both languages", () => {
+    for (const key of [
+      "hero.statement",
+      "dashboard.note",
+      "error.detail",
+      "error.returnTo",
+      "error.inspect",
+      "status.live",
+      "actions.details",
+    ]) {
+      const value = (dict: typeof en) =>
+        key.split(".").reduce<unknown>((acc, part) => (acc as Record<string, unknown>)[part], dict);
+      assert.notEqual(value(id), value(en), `${key} is copied verbatim between locales`);
+    }
   });
 });

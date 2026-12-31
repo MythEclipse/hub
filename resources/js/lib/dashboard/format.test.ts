@@ -5,6 +5,7 @@ import {
   fmtBytes,
   fmtUptime,
   gaugeTone,
+  groupServices,
   isDegraded,
   reading,
   safeDur,
@@ -380,5 +381,33 @@ describe("withTotal", () => {
     const r = withTotal(null, null, null, pct);
     assert.equal(r.value, "—");
     assert.equal(r.total, null);
+  });
+});
+
+describe("groupServices", () => {
+  const unit = (
+    state: string,
+    kind: "running" | "oneshot",
+    result = "success",
+  ) => ({ state, kind, result, schedule: null });
+
+  it("splits daemons from timer-driven oneshots without dropping any unit", () => {
+    const units = [unit("running", "running"), unit("inactive", "oneshot")];
+    const groups = groupServices(units);
+    assert.deepEqual(
+      groups.map((g) => [g.key, g.items.map((u) => u.state)]),
+      [
+        ["running", ["running"]],
+        ["scheduled", ["inactive"]],
+      ],
+    );
+    assert.equal(groups.flatMap((g) => g.items).length, units.length);
+  });
+
+  it("omits empty groups rather than rendering a heading with no rows", () => {
+    assert.deepEqual(groupServices([unit("running", "running")]), [
+      { key: "running", items: [unit("running", "running")] },
+    ]);
+    assert.deepEqual(groupServices([]), []);
   });
 });

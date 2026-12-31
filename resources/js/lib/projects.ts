@@ -19,7 +19,8 @@
 import type { Locale } from "./i18n";
 
 export interface ProjectLink {
-  label: string;
+  /** Target role, never a translated display label. */
+  kind: "live" | "source";
   href: string;
 }
 
@@ -41,8 +42,8 @@ export interface Project {
 /** Live site first, then source. Omit a link rather than point it nowhere. */
 function links(live?: string, source?: string): ProjectLink[] {
   const out: ProjectLink[] = [];
-  if (live) out.push({ label: "Live", href: live });
-  if (source) out.push({ label: "Source", href: source });
+  if (live) out.push({ kind: "live", href: live });
+  if (source) out.push({ kind: "source", href: source });
   return out;
 }
 

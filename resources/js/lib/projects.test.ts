@@ -18,26 +18,26 @@ describe("projects catalogue", () => {
       for (const l of p.links) {
         assert.ok(
           l.href.startsWith("https://"),
-          `${p.name} link ${l.label} is not https: ${l.href}`,
+          `${p.name} link ${l.kind} is not https: ${l.href}`,
         );
         assert.doesNotMatch(
           l.href,
           /\s/,
-          `${p.name} link ${l.label} contains whitespace`,
+          `${p.name} link ${l.kind} contains whitespace`,
         );
       }
     }
   });
 
-  it("gives no project two links with the same label", () => {
-    // `links()` orders Live before Source and the two labels differ, so a
+  it("gives no project two links with the same kind", () => {
+    // `links()` orders Live before Source and the two kinds differ, so a
     // duplicate would mean the factory was called with the same value twice.
     for (const p of projects) {
-      const labels = p.links.map((l) => l.label);
+      const kinds = p.links.map((l) => l.kind);
       assert.equal(
-        new Set(labels).size,
-        labels.length,
-        `${p.name} has repeated link labels`,
+        new Set(kinds).size,
+        kinds.length,
+        `${p.name} has repeated link kinds`,
       );
     }
   });

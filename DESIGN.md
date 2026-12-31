@@ -1,141 +1,318 @@
-# Design system
+---
+version: alpha
+name: Signal Room
+description: Blue-slate instrument enclosure, ink rules, phosphor amber on air only, one native scroll carriage.
+colors:
+  ground: "#0e1722"
+  surface: "#16212f"
+  recess: "#09111a"
+  primary: "#edf2f7"
+  secondary: "#a9b8c9"
+  muted: "#8495a9"
+  border: "#2d3e52"
+  border-strong: "#5a708c"
+  pass: "#6ee0a8"
+  fail: "#ff7d6e"
+  pending: "#8ab8ff"
+  accent: "#ffbe4d"
+  on-accent: "#101924"
+  accent-text: "#ffcc6b"
+  focus: "#ffcc6b"
+typography:
+  display:
+    fontFamily: Geist Variable
+    fontSize: 6.25rem
+    fontWeight: 600
+    lineHeight: 0.94
+    letterSpacing: "-0.045em"
+  poster:
+    fontFamily: Geist Mono Variable
+    fontSize: 8.5rem
+    fontWeight: 500
+    lineHeight: 0.9
+    letterSpacing: "-0.06em"
+  h2:
+    fontFamily: Geist Variable
+    fontSize: 2.75rem
+    fontWeight: 600
+    lineHeight: 1.1
+    letterSpacing: "-0.025em"
+  body-md:
+    fontFamily: Geist Variable
+    fontSize: 15px
+    fontWeight: 400
+    lineHeight: 1.6
+  row:
+    fontFamily: Geist Mono Variable
+    fontSize: 13px
+    fontWeight: 400
+    lineHeight: 1.5
+  label-caps:
+    fontFamily: Geist Mono Variable
+    fontSize: 11px
+    fontWeight: 600
+    lineHeight: 1.4
+    letterSpacing: "0.10em"
+rounded:
+  none: 0px
+  stamp: 2px
+  control: 9999px
+spacing:
+  xs: 4px
+  sm: 8px
+  md: 12px
+  lg: 16px
+  xl: 24px
+  xxl: 32px
+  section: 64px
+  max: 128px
+components:
+  cta-primary:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+    rounded: "{rounded.control}"
+    padding: 12px
+  nav-link:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.secondary}"
+    padding: 12px
+  focus-ring:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.focus}"
+    padding: 0
+  field-label:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.muted}"
+    padding: 0
+  crt-well:
+    backgroundColor: "{colors.recess}"
+    textColor: "{colors.primary}"
+    padding: 12px
+  hairline-cells:
+    backgroundColor: "{colors.border}"
+    textColor: "{colors.primary}"
+    padding: 1px
+  gauge-track:
+    backgroundColor: "{colors.border-strong}"
+    textColor: "{colors.primary}"
+    padding: 0
+  status-verified:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.pass}"
+    padding: 0
+  status-fault:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.fail}"
+    padding: 0
+  no-data:
+    backgroundColor: "{colors.ground}"
+    textColor: "{colors.pending}"
+    padding: 4px
+  stamp:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.accent-text}"
+    rounded: "{rounded.stamp}"
+    padding: 8px
+---
 
-<!-- impeccable:design-schema 1 -->
+## Overview
 
-The Signal Room. The portfolio is the front panel of a machine that is running
-right now — a night-shift operations console that happens to also be a person's
-portfolio.
+The Signal Room is the front panel of a machine that is running right now. A
+recruiter arrives, reads one thesis and a live `healthy/total` reading, and can
+reach the owner in one action. The frontend values are the six decisions below;
+frontmatter tokens describe the dark default, with the light inversion in the
+color table.
 
-## Physical scene
+**1. Business + first action.** Recruiter replies. One primary CTA on the first
+screen: `mailto:superaseph@gmail.com` labelled `Email Asep` (active verb,
+id/en). The dashboard link moves to header nav and inline evidence, never a
+competing amber pill. The first viewport shows the name, one-sentence thesis,
+the mail CTA, and a live `healthy/total` from `host1760805970`.
 
-A backend engineer opens a console at night. The screen is a deep ink ground,
-a single phosphor-lime trace says the host is alive, and every figure on the
-page is a real reading from the box serving it. Nothing is a mock-up: the
-hero's oscilloscope, the tally and the dashboard are all the same live
-measurement.
+**2. Typefaces by role.** Two faces, both self-hosted. `Geist Variable` is the
+human voice (name, section titles, prose, buttons). `Geist Mono Variable` is
+the machine voice (every label, figure, timestamp, unit name, status word,
+poster readout). `Instrument Serif` and its dependency are removed. Poster
+numeral `clamp(4.5rem, 2rem + 10vw, 8.5rem)` at `0.9` / `-0.06em` / Mono 500;
+display `clamp(2.75rem, 1.4rem + 5.6vw, 6.25rem)` at `0.94` / `-0.045em` /
+Geist 600; h2 `clamp(1.75rem, 1.2rem + 2vw, 2.75rem)`; h3 `1.25rem`; lead
+`clamp(1.0625rem, 1rem + 0.4vw, 1.25rem)` / `1.5`; body `15px/1.6` at `68ch`;
+row `13px`; label `11px` / `+0.10em` / Mono 600 uppercase. **11px hard floor.**
+Spacing base 4px: `4/8/12/16/24/32/48/64/96/128`; gutter
+`clamp(20px, 4vw, 56px)`; max-width `1320px`; section-y
+`clamp(64px, 8vw, 128px)`; control height `48px` (44px touch minimum).
 
-Dark is the default; light is the same instrument in daylight — warm paper
-stock, ink type, the same lime accent and semantic trio.
+**3. Colors with jobs (5).** Blue-slate ground `#0e1722` / `#eef1f5` (enclosure,
+not void, not cream); ink `#edf2f7` / `#101924` (all words + 2px spine);
+phosphor amber `#ffbe4d` (**on air only**: live lamp, current-row carriage,
+primary contact CTA fill with dark ink on it); pass green `#6ee0a8` / `#146b43`
+(verified reading / Live link); fail coral `#ff7d6e` / `#b02b22` (fault /
+`API unreachable`). Pending blue `#8ab8ff` / `#2b589c` is the third state
+reading (waiting, never decoration). **Amber never paints a status; status
+never paints an action.** All six decorative tag hues are deleted; project
+identity becomes a 2px ink left rail + stack word.
 
-## Color
+**4. One motion idea.** The calibration carriage: a single 3px amber bar
+travels along the continuous 2px vertical spine as the reader scrolls, parked
+at the verdict band. Native CSS `animation-timeline: scroll(root block)` gated
+on `@media (prefers-reduced-motion: no-preference) and (scripting: enabled)`
+and `@supports (animation-timeline: view()) and (order: sibling-index())`.
+GSAP, `Marquee`, `lamp-pulse`, `stamp-set`, `cell-fill` and reveal fade-ups are
+removed; `SignalScope` is one static quantized 3px CRT frame, so liveliness
+comes from the 15s readings. Reduced motion or unsupported engines show the
+complete static layout with the carriage parked.
 
-| Token             | Light     | Dark      | Role                                       |
-| ----------------- | --------- | --------- | ------------------------------------------ |
-| `--paper`         | `#f2efe6` | `#0b0e0c` | the ground                                 |
-| `--paper-raised`  | `#fbf9f3` | `#121712` | a panel sitting above the ground           |
-| `--ink`           | `#11140f` | `#eef2e4` | primary type                               |
-| `--ink-soft`      | `#3a4137` | `#b6beac` | secondary type                             |
-| `--ink-faint`     | `#59614f` | `#8b9485` | field labels, metadata                     |
-| `--rule`          | `#cfc9ba` | `#222a22` | hairline separators                        |
-| `--rule-soft`     | `#e0dacb` | `#181e18` | inside a panel                             |
-| `--pass`          | `#17683a` | `#7fe08b` | running, verified, up                      |
-| `--fail`          | `#ad2c20` | `#ff7d6e` | degraded, failed, down                     |
-| `--pending`       | `#845710` | `#f2c45a` | pending, stale, queued                     |
-| `--accent`        | `#c9f74f` | `#c9f74f` | the live signal — fills, dots, primary CTA |
-| `--accent-ink`    | `#11140f` | `#0b0e0c` | type on the accent                         |
-| `--accent-strong` | `#3d6b00` | `#c9f74f` | accent used as type / rules                |
+**5. Section order + counts.** Portfolio, 7 bands: ① static 64px header →
+② evidence header (name, thesis, mail CTA, poster `healthy/total`, static CRT
+scope, stamp) → ③ claim ledger (5 projects in `projects.ts`, ruled rows) →
+④ open router access (3 fields + curl `<pre>`) → ⑤ profile (3 paragraphs, one
+68ch column) → ⑥ contact band → ⑦ compact footer. Dashboard, 4 bands:
+① poster verdict + verdict word → ② 3 threshold gauges (CPU/RAM/DISK) + 3
+router readouts → ③ service ledger (29 live systemd units, grouped daemon /
+timer-oneshot) → ④ compact footer. Error: status code + CRT art + 2 next
+actions. Elsewhere: 2 languages, 1 primary action, 3 node + 3 router readings,
+0 invented stats/logos/reviews.
 
-Signal tags (`--color-tag-yellow` … `--color-tag-blue`) are fixed in both
-themes and identify a project row; they are the only other saturated colour on
-the page.
+**6. Missing owner facts (ask, never invent).** Target role/seniority,
+availability and timezone for the CTA; confirmation that project hostnames are
+live at deploy time and which one leads the evidence row; whether the published
+router key may remain public and its quota/rotation terms; CV PDF decision;
+whether "Teknik Informatika student" is still current. Contact values are
+already confirmed in `resources/js/lib/i18n/{en,id}.ts`.
 
-**The rule that carries the world:** colour is a reading, never a decoration.
-The semantic trio reports state; the lime accent marks what is on air (the live
-lamp, the primary action, the ticker dots, the scroll progress). Every text
-pair clears 4.5:1 on its ground in both themes.
+### Studied mechanisms (closed set)
 
-## Type
+Three different examples from the `web-design` v6.1.0 study set were borrowed
+from, then closed: no layout skeleton, palette, font pairing, section order or
+copy came from any of them.
 
-Three faces, all self-hosted from the project's own dependency tree.
+| Source | Borrowed mechanism | Explicitly not carried over |
+|---|---|---|
+| `evenkeel.md` (accounting firm) | One continuous vertical rule as the page spine (~336px from container left at 1440px); headings and ledger rows hang on it instead of cards on a uniform grid. | Single grotesque type system, sentence case, red accent, month ruler, 3D sphere. |
+| `vernis.md` (near-black car detailing studio) | Measured proof as the primary content form: reading rows (label, bar/gauge, value with unit), stated with figures and dated checks rather than adjectives. | Near-black + deep-green grounds, wide wordmark, square-everything radius, sheen loop. |
+| `hundred.md` (Pilates studio) | Travelling carriage on a rail: one filled marker moves with scroll to mark whatever is current, adapted to the spine. | Coral frame, 22px radii, all other scroll scenes. |
 
-- **Instrument Serif** — the editorial voice: the name, section headlines, the
-  footer wordmark, the 404. Set large (clamp 2.4–8.6rem), tight leading 0.84–1,
-  italic for the closing word.
-- **Geist** — prose only: the profile paragraphs, project summaries, notes.
-- **Geist Mono** — every label, figure, index, timestamp, status mark and
-  stack chip. Tabular numerals everywhere a number changes on poll.
+### Surface mode per page
 
-Labels are 10px, `letter-spacing: .18em`, uppercase, and only where they name
-a field. Body copy never drops below 12px.
+| Page | Mode | First-viewport posture |
+|---|---|---|
+| Portfolio (`/id`, `/en`) | Persuade | Expressive, one thesis, one unmistakable email action; no 100vh hero. |
+| Dashboard (`/id/dashboard`, `/en/dashboard`) | Operate | Opens straight into the verdict at poster scale; dense, quiet, scannable. |
+| Error | Operate — recovery | Top-aligned on the same spine inside `SiteHeader`; status code + two next actions. |
 
-## Shape and depth
+## Colors
 
-- **Panels are bounded, not floating.** 1px hairline borders, square corners;
-  depth does not exist. Chips and buttons are pills (`rounded-full`), so the
-  shape language has two roles: square for structure, round for controls.
-- **The hero monitor** carries four registration ticks and a canvas
-  oscilloscope; it is the one panel that is allowed to feel like an instrument.
-- **The stamp** is the page's one piece of hand presence: a 2px box set at
-  `rotate(-2.5deg)`, marking a reading verified at a time.
-- **The terminal** frames the published router credentials: title bar, three
-  dots, credential cells, a `$` prompt on the curl example.
+CSS is plain `@theme` with light literals at root and `.dark` overrides;
+`@custom-variant dark (&:where(.dark, .dark *));` makes the toggle live. Hex
+literals stay the single source of truth with `scripts/generate-brand-assets.py`
+and `palette.test.ts`.
+
+| Token | Light hex · OKLCH | Dark hex · OKLCH | Job |
+|---|---|---|---|
+| `--color-ground` | `#eef1f5` · `oklch(0.957 0.006 255.5)` | `#0e1722` · `oklch(0.202 0.026 253.9)` | Page ground / blueprint stock; never pure `#000` |
+| `--color-surface` | `#ffffff` · `oklch(1 0 0)` | `#16212f` · `oklch(0.244 0.031 254.8)` | One step up: CRT bezel, `<pre>` well, raised band |
+| `--color-recess` | `#dfe6ee` · `oklch(0.922 0.013 251.6)` | `#09111a` · `oklch(0.174 0.022 251.9)` | Instrument recess / terminal well / closing band |
+| `--color-ink` | `#101924` · `oklch(0.210 0.026 253.9)` | `#edf2f7` · `oklch(0.959 0.009 247.9)` | Primary type, 2px spine, light CTA border |
+| `--color-ink-muted` | `#3f5064` · `oklch(0.425 0.040 252.8)` | `#a9b8c9` · `oklch(0.776 0.029 251.5)` | Prose, secondary copy |
+| `--color-ink-dim` | `#55677d` · `oklch(0.507 0.041 253.7)` | `#8495a9` · `oklch(0.663 0.036 252.6)` | Field labels, timestamps, denominators; ≥4.5:1 floor |
+| `--color-rule` | `#b9c6d4` · `oklch(0.821 0.024 250.1)` | `#2d3e52` · `oklch(0.358 0.041 252.9)` | 2px section rules, continuous spine |
+| `--color-rule-soft` | `#d7e0ea` · `oklch(0.903 0.017 250.9)` | `#202e40` · `oklch(0.297 0.038 255.0)` | 1px row dividers |
+| `--color-rule-strong` | `#6f839b` · `oklch(0.603 0.044 253.2)` | `#5a708c` · `oklch(0.538 0.051 254.7)` | ≥3:1 control borders, 80% gauge tick, dashed NO DATA |
+| `--color-pass` | `#146b43` · `oklch(0.468 0.102 157.6)` | `#6ee0a8` · `oklch(0.825 0.132 160.1)` | Verified / running / Live link |
+| `--color-fail` | `#b02b22` · `oklch(0.500 0.171 28.7)` | `#ff7d6e` · `oklch(0.737 0.161 28.3)` | Fault / unreachable / 404 status |
+| `--color-pending` | `#2b589c` · `oklch(0.465 0.121 258.6)` | `#8ab8ff` · `oklch(0.778 0.114 258.9)` | Degraded / queued / `NO DATA` word (cool, never green) |
+| `--color-signal` | `#ffbe4d` · `oklch(0.842 0.146 78.0)` | `#ffbe4d` · `oklch(0.842 0.146 78.0)` | Fill only: live lamp, carriage, contact CTA |
+| `--color-signal-ink` | `#101924` · `oklch(0.210 0.026 253.9)` | `#101924` · `oklch(0.210 0.026 253.9)` | Type on `--color-signal` |
+| `--color-signal-text` | `#7a4a00` · `oklch(0.454 0.100 68.1)` | `#ffcc6b` · `oklch(0.871 0.128 81.8)` | Amber used as text / inline rule |
+| `--color-signal-edge` | `#101924` · `oklch(0.210 0.026 253.9)` | `#ffcc6b` · `oklch(0.871 0.128 81.8)` | 2px border around amber CTA so fill has ≥3:1 edge |
+| `--color-focus` | `#7a4a00` · `oklch(0.454 0.100 68.1)` | `#ffcc6b` · `oklch(0.871 0.128 81.8)` | 2px `:focus-visible` ring, offset 2px |
+
+Measured WCAG AA pairs (all text ≥4.5:1; UI/focus ≥3:1):
+
+| Pair | Light | Dark |
+|---|---|---|
+| `ink` on `ground` | 15.62:1 | 16.01:1 |
+| `ink-muted` on `ground` | 7.29:1 | 8.92:1 |
+| `ink-dim` on `ground` | 5.12:1 | 5.89:1 |
+| `ink-dim` on `surface` | 5.80:1 | 5.30:1 |
+| `pass` on `ground` | 5.77:1 | 11.07:1 |
+| `fail` on `ground` | 5.77:1 | 7.22:1 |
+| `pending` on `ground` | 6.22:1 | 8.92:1 |
+| `signal-text` on `ground` | 6.60:1 | 12.11:1 |
+| `signal-ink` on `signal` (CTA) | 10.72:1 | 10.72:1 |
+| `focus` on `ground` | 6.60:1 | 12.11:1 |
+| `rule-strong` on `ground` (UI) | 3.44:1 | 3.55:1 |
+
+## Typography
+
+**Geist Variable** carries the human voice; **Geist Mono Variable** carries
+every machine reading, with `tabular-nums` on all changing figures. One
+display size, one poster size, one label size — 11px is the hard floor, and no
+italic closing word or serif display face survives.
 
 ## Layout
 
-One max-width container (1320px) with a fluid gutter (`px-5` → `px-8`).
-Sections are separated by full-width hairlines, not cards.
+One 1320px container with gutter `clamp(20px, 4vw, 56px)`. A continuous 2px
+`--color-rule` vertical spine sits at `clamp(0px, 26vw, 336px)` inside the
+container on `>=900px`, and on the left gutter below 900px. 2px section rules,
+1px row dividers, `gap-px` hairline cells, and flat `--ground` /
+`--surface` / `--recess` bands — no cards, no equal 4–6 tile strips above the
+service ledger, no card-inside-card. Section anchors get `scroll-margin-top: 80px`.
 
-1. **Header** — form number, nav, live verdict, clock, theme toggle; hides on
-   scroll down and returns on scroll up.
-2. **Hero** — 7:5 split: masked serif name + statement + countersign (lime
-   primary pill, then a row of underlined mono contact links) on the left,
-   live monitor on the right, faint hairline grid behind.
-3. **Ticker** — the background hum.
-4. **Work ledger** — a grid on small screens and under reduced motion; on a
-   wide screen with motion allowed, GSAP pins the stage while the track rides
-   horizontally, with a lime progress line.
-5. **Access** — the terminal with base URL, model, key and curl example.
-6. **Profile** — label gutter + serif headline + two-column prose.
-7. **Footer CTA** — the big serif action, stamp, back-to-top, and a clipped
-   oversized wordmark.
+## Elevation & Depth
 
-## Motion
+Depth comes only from ground bands and rules. Zero `box-shadow`, zero
+`backdrop-blur`, zero glow, zero gradient text or background grids.
 
-One idea, held: **the console boots, then the work ledger rides a horizontal
-track while the page holds.**
+## Shapes
 
-- Boot (GSAP timeline, ~1.5s): kicker fades, the three name lines lift out of
-  their masks, statement and actions rise, the monitor clips open and its
-  contents settle.
-- The oscilloscope draws a live trace while visible; it pauses off-screen.
-- The ledger pins and scrubs horizontally on `min-width: 1024px` with motion
-  allowed; a lime progress line fills with scroll.
-- Section headlines arrive once on scroll (three moments only — not every
-  block).
-- Dashboard: head, tiles and service rows deal in on load; readings fill on
-  the 15s poll.
-- The ticker loops with CSS; hover pauses it.
+Corners are `0px` for structure, `999px` for controls only, `2px` for the
+verification stamp. The stamp is static at `rotate(-2.5deg)` with a 2px amber
+border. `Lamp` is a static 8px dot; `CheckMark` is a drawn square with a stroke.
 
-Every animation is gated by `prefers-reduced-motion: no-preference` (GSAP
-`matchMedia` + the CSS gate). With reduced motion the finished static layout
-reads in full: no pin, no hidden content, the stamp stays askew, the ticker
-stops.
+## Motion & Micro-interaction
+
+Exactly one animated element: `[data-carriage]`, a 3px amber bar travelling
+along the vertical spine on `scroll(root block)`. Native CSS only, gated on
+`@media (prefers-reduced-motion: no-preference) and (scripting: enabled)` plus
+`@supports (animation-timeline: view()) and (order: sibling-index())`. The
+global reduced-motion block is a final-state kill switch: everything visible,
+no transforms, carriage parked at the verdict band, stamp holding its tilt.
+
+## Voice & Content Strategy
+
+First person, mechanism over adjective, falsifiable over impressive. Every
+claim is either a link or a live reading; no testimonials, prices, star
+counts, logo walls or invented benchmarks. Indonesian and English are
+first-class copy in `resources/js/lib/i18n/`, not machine translations of each
+other. Contact values live there too, never hardcoded in a component.
+
+## Components
+
+- `Spine` — the structural wrapper with the single `[data-carriage]` marker.
+- `PosterVerdict` — filled numeral + outlined `/{total}` + lamp and verdict word.
+- `ThresholdGauge` — 0–100 bar with an 80% tick; `null` is dashed `NO DATA`.
+- `RuleRow` — one 1px-divided ledger row hanging from the spine.
+- `cta-primary` is the single contact action per viewport; amber fill, dark
+  ink, 2px `--color-signal-edge`, ≥48px tall.
 
 ## Brand & Pixel Assets
 
-The Signal Room pairs its editorial serif and mono typography with a cohesive
-**16-bit pixelated instrument** mark suite generated deterministically by
-`scripts/generate-brand-assets.py` (integer-scaled via `Image.NEAREST`, rendered
-with `.pixel-art`):
+`scripts/generate-brand-assets.py` regenerates the 16-bit pixel suite
+deterministically with `Image.NEAREST` from the same dark hex constants:
+`/brand/logo-mark.png`, `/brand/console-badge.png`, `/brand/not-found-crt.png`,
+`/favicon.{svg,ico}`, `/favicon-{16x16,32x32}.png`, `/apple-touch-icon.png`,
+`/icon-{192,512}.png`, `/icon-512-maskable.png`, and the four localized
+`/og/*.png` cards (1200×630). Art is phosphor amber `#ffbe4d` on blue-slate
+`#0e1722` with pass green `#6ee0a8` LEDs and fail coral `#ff7d6e` on the 404
+CRT; all `<img>` tags carry explicit width/height and nearest-neighbor scaling.
 
-- **Crest (`BrandLogo`):** `/brand/logo-mark.png` (32×32 scaled 4×) — CRT bezel,
-  phosphor-lime `AH` monogram, live `#7fe08b` LED, corner registration ticks.
-  Matches `/favicon.svg`, `/favicon-16x16.png`, `/favicon-32x32.png`,
-  `/favicon.ico`, `/apple-touch-icon.png`, and the PWA icons.
-- **Console sprite (`BrandConsoleBadge`):** `/brand/console-badge.png` — mini
-  CRT oscilloscope paired with a 3-blade server rack used in the hero monitor
-  and dashboard header.
-- **404 CRT (`/brand/not-found-crt.png`):** retro monitor with static snow,
-  bold pixel `404`, and a `#ff7d6e` `NO SIGNAL` bar.
-- **Oscilloscope (`SignalScope`):** quantized to crisp `3px` pixel blocks with a
-  dotted baseline and leading cursor pixel.
-- **Social cards (`/og/og-{id,en}.png`, `/og/og-dashboard-{id,en}.png`):**
-  1200×630 (400×210 native pixel canvas scaled 3×) with embedded 5×7 bitmap
-  typography, live host workstation art, and Signal Room stack tags.
+## Do's and Don'ts
 
-## What this world refuses
-
-No soft drop shadows. No gradient headline. No glowing blobs. No frosted glass
-cards. No equal card grid of icon-plus-heading-plus-text. No purple-to-blue
-gradient. No accent colour used as decoration: lime means live, the trio means
-state, tags mean project identity.
+- **Do** use semantic tokens and shared primitives; keep the hex literals in
+  `@theme` / `.dark` as the single source of truth for generator and tests.
+- **Do** pair every colour status with a non-colour carrier (word, `CheckMark`,
+  `Lamp`, dashed `NO DATA`), and render `null` as `—`, never `0` or green.
+- **Don't** use GSAP, marquees, glowing lamps, stamp-set animations, decorative
+  tag hues, opaque shadows, glass, gradient text or background grids.
+- **Don't** let hover styles stick on touch: gate them on `@media (hover: hover)`.
