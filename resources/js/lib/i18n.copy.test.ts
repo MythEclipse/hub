@@ -158,7 +158,7 @@ const INDIRECT_KEYS = new Set([
 ]);
 
 const dictionaryLeaves = (obj: unknown, prefix = ""): string[] => {
-  if (typeof obj !== "object" || obj === null) return [prefix];
+  if (typeof obj !== "object" || obj === null || Array.isArray(obj)) return [prefix];
   return Object.entries(obj).flatMap(([k, v]) =>
     dictionaryLeaves(v, prefix ? `${prefix}.${k}` : k),
   );

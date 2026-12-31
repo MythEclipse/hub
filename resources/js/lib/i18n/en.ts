@@ -12,7 +12,17 @@ export const en = {
   hero: {
     statement:
       "This page is served from the same machine it measures. The readings are live, not a screenshot.",
+    scroll: "Scroll to inspect",
   },
+  ticker: [
+    "Backend",
+    "Infrastructure",
+    "Rust",
+    "TypeScript",
+    "Systemd",
+    "Self-hosted",
+    "Live from the host",
+  ],
   nav: {
     work: "Work",
     profile: "Profile",

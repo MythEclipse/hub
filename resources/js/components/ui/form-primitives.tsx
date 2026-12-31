@@ -1,15 +1,17 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { cn } from "#/lib/cn";
+import { EASE, gsap, MOTION_QUERY, useGSAP } from "#/lib/motion";
 import { TONE_TEXT, type Tone } from "#/lib/tone";
+import { useValueChange } from "#/lib/use-data-change";
 
 /**
  * The Signal Room atoms.
  *
  * Both surfaces are built from the same set: a label is tracked mono
  * uppercase, a figure is tabular mono, a boundary is a 2px section rule or a
- * 1px row divider, the lamp is static, and colour only ever reports a state.
- * Keeping them here stops the portfolio and the dashboard drifting into two
- * worlds.
+ * 1px row divider, the lamp glows and pulses on a fault, and colour only ever
+ * reports a state. Keeping them here stops the portfolio and the dashboard
+ * drifting into two worlds.
  */
 
 /** A label in the operator's hand. Never a heading, never a sentence. */
@@ -85,11 +87,16 @@ export function CheckMark({
 
 /**
  * The page's one piece of hand presence: a 2px box, set slightly askew,
- * marking the reading verified at a time. Static; the tilt lives in CSS.
+ * marking the reading verified at a time. CSS lands it with `stamp-set`.
  */
-export function Stamp({ children }: { children: ReactNode }) {
+export function Stamp({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className="stamp border-2 border-signal-text px-3 py-1.5 font-mono text-[11px] font-semibold tracking-[0.10em] text-signal-text uppercase">
+    <span
+      className={cn(
+        "stamp border-2 border-signal-text px-3 py-1.5 font-mono text-[11px] font-semibold tracking-[0.10em] text-signal-text uppercase",
+        className,
+      )}
+    >
       {children}
     </span>
   );
@@ -98,9 +105,8 @@ export function Stamp({ children }: { children: ReactNode }) {
 /**
  * The on-air lamp.
  *
- * Pure decoration — the verdict text beside it carries the meaning. Static in
- * this system: 8px dot, no glow, no pulse. `live` paints phosphor amber; a
- * reading tone paints its semantic colour.
+ * Pure decoration — the verdict text beside it carries the meaning. A fault
+ * or pending reading pulses until someone looks at it; `live` paints amber.
  */
 export function Lamp({
   tone,
@@ -111,10 +117,11 @@ export function Lamp({
   live?: boolean;
   className?: string;
 }) {
+  const pulse = tone === "fail" || tone === "pending" ? "lamp-pulse" : null;
   return (
     <span
       aria-hidden="true"
-      className={cn("lamp", live ? "lamp--live" : tone ? TONE_TEXT[tone] : null, className)}
+      className={cn("lamp", live ? "lamp--live" : tone ? TONE_TEXT[tone] : null, pulse, className)}
     />
   );
 }
@@ -134,7 +141,8 @@ export function CornerTicks({ className }: { className?: string }) {
 /**
  * The page's structural spine: one continuous 2px vertical rule at
  * clamp(0px, 26vw, 336px) inside the 1320px container on >=900px, and on the
- * left gutter below. Every band and ledger row hangs on it.
+ * left gutter below. A static calibration ruler and the travelling carriage
+ * share the same axis.
  */
 export function Spine({
   children,
@@ -149,9 +157,60 @@ export function Spine({
 }) {
   return (
     <Tag id={id} className={cn("spine", className)}>
+      <span aria-hidden="true" className="spine-scale" />
       <span aria-hidden="true" data-carriage="" className="carriage" />
       {children}
     </Tag>
+  );
+}
+
+/**
+ * A telemetry value that animates only when it changes on the 15s poll.
+ *
+ * `useValueChange` returns 0 on mount and increments on real changes; GSAP
+ * fills the new figure in and the CSS underline marks it "now". Untouched
+ * figures render with zero animation.
+ */
+export function ChangedValue({
+  id,
+  value,
+  children,
+  className,
+}: {
+  id: string;
+  value: string | number | null | undefined;
+  children?: ReactNode;
+  className?: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const changeId = useValueChange(id, value);
+
+  useGSAP(
+    () => {
+      if (!changeId || !ref.current) return;
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_QUERY, () => {
+        const tween = gsap.fromTo(
+          ref.current,
+          { opacity: 0.35, y: 4 },
+          { opacity: 1, y: 0, duration: 0.38, ease: EASE.out, overwrite: "auto" },
+        );
+        return () => tween.kill();
+      });
+      return () => mm.revert();
+    },
+    { dependencies: [changeId] },
+  );
+
+  return (
+    <span
+      key={changeId}
+      ref={ref}
+      data-value=""
+      className={cn(changeId > 0 && "is-changed", className)}
+    >
+      {children ?? value}
+    </span>
   );
 }
 
@@ -231,7 +290,9 @@ export function ThresholdGauge({
           <span className="no-data">{noDataLabel}</span>
         ) : (
           <span className={cn("reading text-[13px] font-semibold", TONE_TEXT[tone])}>
-            {value.toFixed(1)}%
+            <ChangedValue id={`gauge-${label}`} value={value.toFixed(1)}>
+              {value.toFixed(1)}%
+            </ChangedValue>
           </span>
         )}
       </div>

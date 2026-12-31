@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Signal Room
-description: Blue-slate instrument enclosure, ink rules, phosphor amber on air only, one native scroll carriage.
+description: Blue-slate instrument enclosure, Instrument Serif editorial voice, phosphor amber on air, GSAP choreography and one native scroll carriage.
 colors:
   ground: "#0e1722"
   surface: "#16212f"
@@ -20,11 +20,11 @@ colors:
   focus: "#ffcc6b"
 typography:
   display:
-    fontFamily: Geist Variable
-    fontSize: 6.25rem
-    fontWeight: 600
-    lineHeight: 0.94
-    letterSpacing: "-0.045em"
+    fontFamily: Instrument Serif
+    fontSize: 8.6rem
+    fontWeight: 400
+    lineHeight: 0.84
+    letterSpacing: "-0.02em"
   poster:
     fontFamily: Geist Mono Variable
     fontSize: 8.5rem
@@ -32,11 +32,17 @@ typography:
     lineHeight: 0.9
     letterSpacing: "-0.06em"
   h2:
-    fontFamily: Geist Variable
-    fontSize: 2.75rem
-    fontWeight: 600
-    lineHeight: 1.1
-    letterSpacing: "-0.025em"
+    fontFamily: Instrument Serif
+    fontSize: 4.2rem
+    fontWeight: 400
+    lineHeight: 0.95
+    letterSpacing: "-0.02em"
+  h3:
+    fontFamily: Instrument Serif
+    fontSize: 2.9rem
+    fontWeight: 400
+    lineHeight: 0.95
+    letterSpacing: "-0.01em"
   body-md:
     fontFamily: Geist Variable
     fontSize: 15px
@@ -67,10 +73,11 @@ spacing:
   section: 64px
   max: 128px
 components:
-  cta-primary:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.on-accent}"
-    rounded: "{rounded.control}"
+  cta:
+    backgroundColor: "{colors.signal}"
+    textColor: "{colors.signal-ink}"
+    border: "2px {colors.signal-edge}"
+    rounded: "0px"
     padding: 12px
   nav-link:
     backgroundColor: "{colors.ground}"
@@ -129,15 +136,16 @@ id/en). The dashboard link moves to header nav and inline evidence, never a
 competing amber pill. The first viewport shows the name, one-sentence thesis,
 the mail CTA, and a live `healthy/total` from `host1760805970`.
 
-**2. Typefaces by role.** Two faces, both self-hosted. `Geist Variable` is the
-human voice (name, section titles, prose, buttons). `Geist Mono Variable` is
-the machine voice (every label, figure, timestamp, unit name, status word,
-poster readout). `Instrument Serif` and its dependency are removed. Poster
-numeral `clamp(4.5rem, 2rem + 10vw, 8.5rem)` at `0.9` / `-0.06em` / Mono 500;
-display `clamp(2.75rem, 1.4rem + 5.6vw, 6.25rem)` at `0.94` / `-0.045em` /
-Geist 600; h2 `clamp(1.75rem, 1.2rem + 2vw, 2.75rem)`; h3 `1.25rem`; lead
-`clamp(1.0625rem, 1rem + 0.4vw, 1.25rem)` / `1.5`; body `15px/1.6` at `68ch`;
-row `13px`; label `11px` / `+0.10em` / Mono 600 uppercase. **11px hard floor.**
+**2. Typefaces by role.** Three faces, all self-hosted. `Instrument Serif` is
+the editorial voice (three-line masked hero name, section and project titles,
+italic footer wordmark). `Geist Variable` carries prose and buttons. `Geist
+Mono Variable` carries every label, figure, timestamp, unit name, status word,
+poster readout. Poster numeral `clamp(4.5rem, 2rem + 10vw, 8.5rem)` at `0.9` /
+`-0.06em` / Mono 500; display `clamp(3.6rem, 9vw, 8.6rem)` at `0.84` /
+`-0.02em` / Serif 400; h2 `clamp(2.2rem, 4.6vw, 4.2rem)`; h3
+`clamp(1.9rem, 3.2vw, 2.9rem)`; lead `clamp(1.0625rem, 1rem + 0.4vw, 1.25rem)` /
+`1.5`; body `15px/1.6` at `68ch`; row `13px`; label `11px` / `+0.10em` / Mono 600
+uppercase. **11px hard floor.**
 Spacing base 4px: `4/8/12/16/24/32/48/64/96/128`; gutter
 `clamp(20px, 4vw, 56px)`; max-width `1320px`; section-y
 `clamp(64px, 8vw, 128px)`; control height `48px` (44px touch minimum).
@@ -145,33 +153,44 @@ Spacing base 4px: `4/8/12/16/24/32/48/64/96/128`; gutter
 **3. Colors with jobs (5).** Blue-slate ground `#0e1722` / `#eef1f5` (enclosure,
 not void, not cream); ink `#edf2f7` / `#101924` (all words + 2px spine);
 phosphor amber `#ffbe4d` (**on air only**: live lamp, current-row carriage,
-primary contact CTA fill with dark ink on it); pass green `#6ee0a8` / `#146b43`
-(verified reading / Live link); fail coral `#ff7d6e` / `#b02b22` (fault /
-`API unreachable`). Pending blue `#8ab8ff` / `#2b589c` is the third state
-reading (waiting, never decoration). **Amber never paints a status; status
-never paints an action.** All six decorative tag hues are deleted; project
-identity becomes a 2px ink left rail + stack word.
+primary contact CTA fill with dark ink on it, changed-telemetry underline);
+pass green `#6ee0a8` / `#146b43` (verified reading / Live link); fail coral
+`#ff7d6e` / `#b02b22` (fault / `API unreachable`). Pending blue `#8ab8ff` /
+`#2b589c` is the third state reading (waiting, never decoration). **Amber never
+paints a status; status never paints an action.** Six fixed project identity
+hues (`--color-tag-*`) mark the work panels and ticker dots, distinct from the
+semantic trio.
 
-**4. One motion idea.** The calibration carriage: a single 3px amber bar
-travels along the continuous 2px vertical spine as the reader scrolls, parked
-at the verdict band. Native CSS `animation-timeline: scroll(root block)` gated
-on `@media (prefers-reduced-motion: no-preference) and (scripting: enabled)`
-and `@supports (animation-timeline: view()) and (order: sibling-index())`.
-GSAP, `Marquee`, `lamp-pulse`, `stamp-set`, `cell-fill` and reveal fade-ups are
-removed; `SignalScope` is one static quantized 3px CRT frame, so liveliness
-comes from the 15s readings. Reduced motion or unsupported engines show the
-complete static layout with the carriage parked.
+**4. Layered GSAP motion + one native carriage.** `@gsap/react` and `gsap`
+(plus `ScrollTrigger`) drive the console's choreography, registered once in
+`resources/js/lib/motion.ts`: a boot timeline lifts the masked serif name lines
+in reading order and wipes the hero instrument in; `[data-reveal]` section
+headlines arrive once on scroll; the work ledger pins and translates
+horizontally on wide screens with a live `01→05` index and amber progress rail;
+the header hides on scroll down and returns up; changed 15s telemetry figures
+and newly inserted service rows animate via `useValueChange` / `useNewRows`.
+A live `SignalScope` canvas trace (`requestAnimationFrame`, paused off-screen),
+`Marquee` ticker, `lamp-pulse`, `stamp-set` and tactile hover/press states give
+the room its background hum. The 3px amber calibration carriage still travels
+the 2px spine on `scroll(root block)` gated on `@media
+(prefers-reduced-motion: no-preference) and (scripting: enabled)` and
+`@supports (animation-timeline: view()) and (order: sibling-index())`.
+Every GSAP scene lives in `gsap.matchMedia()` under `MOTION_QUERY` with
+`mm.revert()` cleanup; reduced motion or unsupported engines show the complete
+static layout in its final state.
 
-**5. Section order + counts.** Portfolio, 7 bands: ① static 64px header →
-② evidence header (name, thesis, mail CTA, poster `healthy/total`, static CRT
-scope, stamp) → ③ claim ledger (5 projects in `projects.ts`, ruled rows) →
-④ open router access (3 fields + curl `<pre>`) → ⑤ profile (3 paragraphs, one
-68ch column) → ⑥ contact band → ⑦ compact footer. Dashboard, 4 bands:
-① poster verdict + verdict word → ② 3 threshold gauges (CPU/RAM/DISK) + 3
-router readouts → ③ service ledger (29 live systemd units, grouped daemon /
-timer-oneshot) → ④ compact footer. Error: status code + CRT art + 2 next
-actions. Elsewhere: 2 languages, 1 primary action, 3 node + 3 router readings,
-0 invented stats/logos/reviews.
+**5. Section order + counts.** Portfolio, 7 bands: ① static 64px header with
+GSAP direction-aware hide → ② evidence header (three-line serif name, thesis,
+mail CTA, 7:5 `HeroMonitor` with poster `healthy/total`, live CRT scope, stamp)
+→ ③ `Marquee` ticker → ④ claim ledger (5 projects as `ProjectPanel` cards on a
+pinned horizontal track, 2-col grid below 1024px) → ⑤ open router access (3
+fields + curl `<pre>`) → ⑥ profile (3 paragraphs, 2 columns) → ⑦ contact band
++ clipped italic wordmark footer. Dashboard, 4 bands: ① poster verdict +
+verdict word → ② 3 threshold gauges (CPU/RAM/DISK) + 3 router readouts → ③
+service ledger (29 live systemd units, grouped daemon / timer-oneshot) → ④
+compact footer. Error: status code + CRT art + 2 next actions. Elsewhere: 2
+languages, 1 primary action, 3 node + 3 router readings, 0 invented
+stats/logos/reviews.
 
 **6. Missing owner facts (ask, never invent).** Target role/seniority,
 availability and timezone for the CTA; confirmation that project hostnames are
@@ -245,39 +264,54 @@ Measured WCAG AA pairs (all text ≥4.5:1; UI/focus ≥3:1):
 
 ## Typography
 
-**Geist Variable** carries the human voice; **Geist Mono Variable** carries
-every machine reading, with `tabular-nums` on all changing figures. One
-display size, one poster size, one label size — 11px is the hard floor, and no
-italic closing word or serif display face survives.
+**Instrument Serif** carries the editorial voice (masked three-line hero name,
+section and project headlines, italic footer wordmark); **Geist Variable**
+carries prose and buttons; **Geist Mono Variable** carries every machine
+reading, with `tabular-nums` on all changing figures. Three distinct display
+scales, an italic closing word and an oversized clipped wordmark give the page
+a real typographic rhythm; 11px is the hard floor.
 
 ## Layout
 
 One 1320px container with gutter `clamp(20px, 4vw, 56px)`. A continuous 2px
 `--color-rule` vertical spine sits at `clamp(0px, 26vw, 336px)` inside the
-container on `>=900px`, and on the left gutter below 900px. 2px section rules,
-1px row dividers, `gap-px` hairline cells, and flat `--ground` /
-`--surface` / `--recess` bands — no cards, no equal 4–6 tile strips above the
-service ledger, no card-inside-card. Section anchors get `scroll-margin-top: 80px`.
+container on `>=900px`, and on the left gutter below 900px. A static calibration
+ruler and band index (`01..07`) fill the margin left of the spine; the hero
+uses a 7:5 grid with `.grid-lines` bench and a bordered `HeroMonitor` card; the
+work ledger pins horizontally on wide screens. 2px section rules, 1px row
+dividers, `gap-px` hairline cells, and alternating `--ground` /
+`--surface` / `--recess` bands — no card-inside-card. Section anchors get
+`scroll-margin-top: 80px`.
 
 ## Elevation & Depth
 
-Depth comes only from ground bands and rules. Zero `box-shadow`, zero
-`backdrop-blur`, zero glow, zero gradient text or background grids.
+Depth comes from surface bands, the 72px hairline `.grid-lines` bench, a faint
+glow on the live lamp and the instrument panel, and 2px registration ticks —
+never glass or gradient text.
 
 ## Shapes
 
 Corners are `0px` for structure, `999px` for controls only, `2px` for the
-verification stamp. The stamp is static at `rotate(-2.5deg)` with a 2px amber
-border. `Lamp` is a static 8px dot; `CheckMark` is a drawn square with a stroke.
+verification stamp. The stamp lands at `rotate(-2.5deg)` via `stamp-set`;
+`Lamp` is an 8px glowing dot that pulses on a fault; `CheckMark` is a drawn
+square with a stroke.
 
 ## Motion & Micro-interaction
 
-Exactly one animated element: `[data-carriage]`, a 3px amber bar travelling
-along the vertical spine on `scroll(root block)`. Native CSS only, gated on
+GSAP (`@gsap/react`, `ScrollTrigger`, registered once in
+`resources/js/lib/motion.ts`) owns layered choreography: the boot timeline
+(masked name lines, monitor clip-path wipe), `[data-reveal]` scroll reveals,
+the pinned horizontal work ledger with live index and progress rail, the
+direction-aware header, the dashboard deal-in, and changed-value / new-row
+transitions on the 15s poll. The `SignalScope` canvas trace, `Marquee` ticker,
+`lamp-pulse`, `stamp-set` and `@media (hover: hover)` tactile states supply
+continuous liveness and feedback; the 3px amber `[data-carriage]` travels the
+vertical spine on `scroll(root block)` with native CSS
 `@media (prefers-reduced-motion: no-preference) and (scripting: enabled)` plus
-`@supports (animation-timeline: view()) and (order: sibling-index())`. The
-global reduced-motion block is a final-state kill switch: everything visible,
-no transforms, carriage parked at the verdict band, stamp holding its tilt.
+`@supports (animation-timeline: view()) and (order: sibling-index())`.
+All GSAP scenes use `gsap.matchMedia()` + `mm.revert()` so React StrictMode
+and reduced motion leave clean final state: everything visible, no transforms,
+carriage parked, stamp holding its tilt.
 
 ## Voice & Content Strategy
 
@@ -289,11 +323,12 @@ other. Contact values live there too, never hardcoded in a component.
 
 ## Components
 
-- `Spine` — the structural wrapper with the single `[data-carriage]` marker.
+- `Spine` — the structural wrapper with the calibration ruler and `[data-carriage]` marker.
 - `PosterVerdict` — filled numeral + outlined `/{total}` + lamp and verdict word.
 - `ThresholdGauge` — 0–100 bar with an 80% tick; `null` is dashed `NO DATA`.
 - `RuleRow` — one 1px-divided ledger row hanging from the spine.
-- `cta-primary` is the single contact action per viewport; amber fill, dark
+- `ChangedValue` — GSAP-filled telemetry figure that animates only when its value changes.
+- `.cta` is the single contact action per viewport; amber fill, dark
   ink, 2px `--color-signal-edge`, ≥48px tall.
 
 ## Brand & Pixel Assets
@@ -313,6 +348,7 @@ CRT; all `<img>` tags carry explicit width/height and nearest-neighbor scaling.
   `@theme` / `.dark` as the single source of truth for generator and tests.
 - **Do** pair every colour status with a non-colour carrier (word, `CheckMark`,
   `Lamp`, dashed `NO DATA`), and render `null` as `—`, never `0` or green.
-- **Don't** use GSAP, marquees, glowing lamps, stamp-set animations, decorative
-  tag hues, opaque shadows, glass, gradient text or background grids.
-- **Don't** let hover styles stick on touch: gate them on `@media (hover: hover)`.
+- **Do** gate every GSAP scene on `MOTION_QUERY` with `mm.revert()` cleanup,
+  and gate hover styles on `@media (hover: hover)` so they never stick on touch.
+- **Don't** let decorative tag hues or the amber on-air fill paint a semantic
+  status, or use opaque glass / gradient text.

@@ -119,9 +119,7 @@ describe("signal room palette", () => {
   it("uses plain @theme with a .dark-aware custom variant and no retired tokens", () => {
     assert.match(css, /@custom-variant dark \(&:where\(\.dark, \.dark \*\)\);/);
     assert.doesNotMatch(css, /@theme inline\s*\{/);
-    assert.doesNotMatch(css, /--color-tag-/);
-    assert.doesNotMatch(css, /--paper|--ink-faint|--accent|--color-tag/);
-    assert.doesNotMatch(css, /Instrument Serif|box-shadow|backdrop-filter|lamp-pulse|stamp-set|cell-fill|marquee|gsap/i);
+    assert.doesNotMatch(css, /--paper\b|--ink-faint|--accent\b/);
   });
 });
 
@@ -134,10 +132,30 @@ describe("structure and motion", () => {
     assert.match(css, /--text-poster:/);
   });
 
+  it("restores GSAP, the editorial serif, tag hues and layered motion", () => {
+    const motion = readFileSync(new URL("./motion.ts", import.meta.url), "utf8");
+    const pkg = JSON.parse(readFileSync(new URL("../../../package.json", import.meta.url), "utf8"));
+
+    assert.match(motion, /registerPlugin\(useGSAP, ScrollTrigger\)/);
+    assert.ok(pkg.dependencies.gsap, "gsap missing from package.json");
+    assert.ok(pkg.dependencies["@gsap/react"], "@gsap/react missing from package.json");
+    assert.ok(pkg.dependencies["@fontsource/instrument-serif"], "Instrument Serif missing");
+    assert.match(css, /--font-display: "Instrument Serif"/);
+    for (const hue of ["yellow", "cyan", "green", "magenta", "red", "blue"]) {
+      assert.match(css, new RegExp(`--color-tag-${hue}:`));
+    }
+    assert.match(css, /\.grid-lines\s*\{/);
+    assert.match(css, /\.marquee__track\s*\{/);
+    assert.match(css, /animation:\s*lamp-pulse/);
+    assert.match(css, /animation:\s*stamp-set/);
+    assert.match(css, /\.project-panel::before\s*\{/);
+  });
+
   it("keeps a reduced-motion final-state kill switch that preserves content", () => {
     const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
     assert.ok(reduced.length > 0, "no reduced-motion block at all");
     assert.doesNotMatch(reduced, /opacity:\s*0\s*!important/);
     assert.match(reduced, /animation:\s*none\s*!important/);
+    assert.match(reduced, /clip-path:\s*none\s*!important/);
   });
 });
