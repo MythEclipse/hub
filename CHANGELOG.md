@@ -1,3 +1,10 @@
+## [1.8.1](https://github.com/MythEclipse/hub/compare/v1.8.0...v1.8.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **ui:** gate GSAP entrances on visibility and strengthen amber accents ([#41](https://github.com/MythEclipse/hub/issues/41)) ([d1bba05](https://github.com/MythEclipse/hub/commit/d1bba05a5c3d5ef027fda5a1628dd7b207b2dab9))
+
 # [1.8.0](https://github.com/MythEclipse/hub/compare/v1.7.13...v1.8.0) (2026-12-31)
 
 
