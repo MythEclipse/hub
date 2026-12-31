@@ -10,7 +10,7 @@ import { FieldLabel, Stamp } from "#/components/ui/form-primitives";
 import { interpolate } from "#/lib/i18n";
 import { formatClock } from "#/lib/i18n/clock";
 import { useI18n, useLocalePath } from "#/lib/i18n/context";
-import { EASE, gsap, MOTION_QUERY, useGSAP } from "#/lib/motion";
+import { EASE, gsap, MOTION_QUERY, useGSAP, visibleEntrance } from "#/lib/motion";
 import { useOverview } from "#/lib/overview-context";
 import { projects } from "#/lib/projects";
 
@@ -64,28 +64,26 @@ export function PortfolioSheet() {
     () => {
       const mm = gsap.matchMedia();
 
-      mm.add(MOTION_QUERY, () => {
-        const tl = gsap.timeline({ defaults: { ease: EASE.out } });
-        tl.from(".hero-kicker", { y: 12, opacity: 0, duration: 0.45 })
-          .from(".hero-line", { yPercent: 114, duration: 0.95, stagger: 0.09 }, "-=0.2")
-          .from(".hero-fade", { y: 16, opacity: 0, duration: 0.55, stagger: 0.07 }, "-=0.55")
-          .from(".hero-panel", { clipPath: "inset(0 0 100% 0)", duration: 0.8 }, "-=0.75")
-          .from(".hero-panel > *", { y: 12, opacity: 0, duration: 0.4, stagger: 0.06 }, "-=0.4");
+      mm.add(MOTION_QUERY, () =>
+        visibleEntrance(rootRef.current, () => {
+          const tl = gsap.timeline({ defaults: { ease: EASE.out } });
+          tl.from(".hero-kicker", { y: 12, opacity: 0, duration: 0.45 })
+            .from(".hero-line", { yPercent: 114, duration: 0.95, stagger: 0.09 }, "-=0.2")
+            .from(".hero-fade", { y: 16, opacity: 0, duration: 0.55, stagger: 0.07 }, "-=0.55")
+            .from(".hero-panel", { clipPath: "inset(0 0 100% 0)", duration: 0.8 }, "-=0.75")
+            .from(".hero-panel > *", { y: 12, opacity: 0, duration: 0.4, stagger: 0.06 }, "-=0.4");
 
-        for (const el of gsap.utils.toArray<HTMLElement>("[data-reveal]")) {
-          gsap.from(el, {
-            y: 26,
-            opacity: 0,
-            duration: 0.8,
-            ease: EASE.out,
-            scrollTrigger: { trigger: el, start: "top 86%", once: true },
-          });
-        }
-
-        return () => {
-          tl.kill();
-        };
-      });
+          for (const el of gsap.utils.toArray<HTMLElement>("[data-reveal]")) {
+            gsap.from(el, {
+              y: 26,
+              opacity: 0,
+              duration: 0.8,
+              ease: EASE.out,
+              scrollTrigger: { trigger: el, start: "top 86%", once: true },
+            });
+          }
+        }),
+      );
 
       return () => mm.revert();
     },

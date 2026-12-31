@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { SiteShell } from "#/layouts/SiteShell";
 import { interpolate } from "#/lib/i18n";
 import { useI18n, useLocalePath } from "#/lib/i18n/context";
-import { EASE, gsap, MOTION_QUERY, useGSAP } from "#/lib/motion";
+import { EASE, gsap, MOTION_QUERY, useGSAP, visibleEntrance } from "#/lib/motion";
 
 /**
  * Operative recovery: top-aligned on the same spine as every other surface,
@@ -19,11 +19,12 @@ export default function Error({ status }: { status?: number }) {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION_QUERY, () => {
-        const tl = gsap.timeline({ defaults: { ease: EASE.out } });
-        tl.from(".error-arrival", { y: 18, opacity: 0, duration: 0.55, stagger: 0.08 });
-        return () => tl.kill();
-      });
+      mm.add(MOTION_QUERY, () =>
+        visibleEntrance(rootRef.current, () => {
+          const tl = gsap.timeline({ defaults: { ease: EASE.out } });
+          tl.from(".error-arrival", { y: 18, opacity: 0, duration: 0.55, stagger: 0.08 });
+        }),
+      );
       return () => mm.revert();
     },
     { scope: rootRef },

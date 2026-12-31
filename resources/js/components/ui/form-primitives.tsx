@@ -1,6 +1,6 @@
 import { useRef, type ReactNode } from "react";
 import { cn } from "#/lib/cn";
-import { EASE, gsap, MOTION_QUERY, useGSAP } from "#/lib/motion";
+import { EASE, gsap, MOTION_QUERY, useGSAP, visibleEntrance } from "#/lib/motion";
 import { TONE_TEXT, type Tone } from "#/lib/tone";
 import { useValueChange } from "#/lib/use-data-change";
 
@@ -189,14 +189,15 @@ export function ChangedValue({
     () => {
       if (!changeId || !ref.current) return;
       const mm = gsap.matchMedia();
-      mm.add(MOTION_QUERY, () => {
-        const tween = gsap.fromTo(
-          ref.current,
-          { opacity: 0.35, y: 4 },
-          { opacity: 1, y: 0, duration: 0.38, ease: EASE.out, overwrite: "auto" },
-        );
-        return () => tween.kill();
-      });
+      mm.add(MOTION_QUERY, () =>
+        visibleEntrance(ref.current, () => {
+          gsap.fromTo(
+            ref.current,
+            { opacity: 0.35, y: 4 },
+            { opacity: 1, y: 0, duration: 0.38, ease: EASE.out, overwrite: "auto" },
+          );
+        }),
+      );
       return () => mm.revert();
     },
     { dependencies: [changeId] },
@@ -239,7 +240,7 @@ export function PosterVerdict({
     <div className={cn("flex flex-col gap-4", className)}>
       <Tag className="flex flex-col gap-4">
         <span className="poster flex flex-wrap items-baseline gap-x-1 text-ink">
-          <span>{value}</span>
+          <span className="text-signal-text">{value}</span>
           {total != null && (
             <span className="poster__outlined" aria-hidden="true">
               /{total}

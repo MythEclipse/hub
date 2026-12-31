@@ -158,4 +158,32 @@ describe("structure and motion", () => {
     assert.match(reduced, /animation:\s*none\s*!important/);
     assert.match(reduced, /clip-path:\s*none\s*!important/);
   });
+
+  it("gates GSAP entrances on visibilityState and commits final state on visibilitychange", () => {
+    const motion = readFileSync(new URL("./motion.ts", import.meta.url), "utf8");
+    assert.match(motion, /document\.visibilityState === "visible"/);
+    assert.match(motion, /!document\.hidden/);
+    assert.match(motion, /addEventListener\("visibilitychange"/);
+    assert.match(motion, /ctx\?\.revert\(\)/);
+
+    for (const file of [
+      "../components/portfolio/portfolio-sheet.tsx",
+      "../components/dashboard/inspection-sheet.tsx",
+      "../pages/Error.tsx",
+      "../components/ui/form-primitives.tsx",
+    ]) {
+      assert.match(readFileSync(new URL(file, import.meta.url), "utf8"), /visibleEntrance\(/, file);
+    }
+
+    const stamp = css.slice(css.indexOf("@keyframes stamp-set"), css.indexOf("@keyframes stamp-set") + 240);
+    assert.doesNotMatch(stamp, /opacity:\s*0/);
+  });
+
+  it("paints amber accents with AA-safe tokens in both themes", () => {
+    assert.match(css, /\.band-index\s*\{[^}]*color:\s*var\(--color-signal-text\)/);
+    assert.match(css, /\.rule-section::before\s*\{[^}]*background:\s*var\(--color-signal-text\)/);
+    assert.match(css, /\.instrument-panel::before\s*\{[^}]*background:\s*var\(--color-signal-text\)/);
+    assert.match(css, /\.gauge::after\s*\{[^}]*background:\s*var\(--color-signal-text\)/);
+    assert.match(css, /\.nav-link\[aria-current="page"\]\s*\{[^}]*border-bottom-color:\s*var\(--color-signal-text\)/);
+  });
 });

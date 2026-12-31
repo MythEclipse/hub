@@ -31,7 +31,7 @@ import { sheetVerdict } from "#/lib/dashboard/verdict";
 import { interpolate } from "#/lib/i18n";
 import { formatClock } from "#/lib/i18n/clock";
 import { useI18n, useLocalePath } from "#/lib/i18n/context";
-import { EASE, gsap, MOTION_QUERY, useGSAP } from "#/lib/motion";
+import { EASE, gsap, MOTION_QUERY, useGSAP, visibleEntrance } from "#/lib/motion";
 import { useOverview } from "#/lib/overview-context";
 import { useNewRows } from "#/lib/use-data-change";
 import type { Service } from "#/types/hub";
@@ -90,13 +90,14 @@ export function InspectionSheet() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION_QUERY, () => {
-        const tl = gsap.timeline({ defaults: { ease: EASE.out } });
-        tl.from(".dash-head", { y: 18, opacity: 0, duration: 0.55 })
-          .from(".dash-tile", { y: 18, opacity: 0, duration: 0.5, stagger: 0.05 }, "-=0.35")
-          .from(".dash-row", { y: 8, opacity: 0, duration: 0.3, stagger: 0.012 }, "-=0.3");
-        return () => tl.kill();
-      });
+      mm.add(MOTION_QUERY, () =>
+        visibleEntrance(rootRef.current, () => {
+          const tl = gsap.timeline({ defaults: { ease: EASE.out } });
+          tl.from(".dash-head", { y: 18, opacity: 0, duration: 0.55 })
+            .from(".dash-tile", { y: 18, opacity: 0, duration: 0.5, stagger: 0.05 }, "-=0.35")
+            .from(".dash-row", { y: 8, opacity: 0, duration: 0.3, stagger: 0.012 }, "-=0.3");
+        }),
+      );
       return () => mm.revert();
     },
     { scope: rootRef },
@@ -338,16 +339,17 @@ function ServiceLedger({ services, words }: { services: readonly Service[]; word
     () => {
       if (!freshKey) return;
       const mm = gsap.matchMedia();
-      mm.add(MOTION_QUERY, () => {
-        const els = gsap.utils.toArray<HTMLElement>("[data-new-row]");
-        if (els.length === 0) return;
-        const tween = gsap.fromTo(
-          els,
-          { opacity: 0, y: -10, scale: 0.98 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.32, stagger: 0.03, ease: EASE.out },
-        );
-        return () => tween.kill();
-      });
+      mm.add(MOTION_QUERY, () =>
+        visibleEntrance(undefined, () => {
+          const els = gsap.utils.toArray<HTMLElement>("[data-new-row]");
+          if (els.length === 0) return;
+          gsap.fromTo(
+            els,
+            { opacity: 0, y: -10, scale: 0.98 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.32, stagger: 0.03, ease: EASE.out },
+          );
+        }),
+      );
       return () => mm.revert();
     },
     { dependencies: [freshKey] },
