@@ -1,3 +1,10 @@
+# [1.8.0](https://github.com/MythEclipse/hub/compare/v1.7.13...v1.8.0) (2026-12-31)
+
+
+### Features
+
+* **ui:** restore GSAP choreography and editorial depth in Signal Room ([#40](https://github.com/MythEclipse/hub/issues/40)) ([600fcb9](https://github.com/MythEclipse/hub/commit/600fcb93aea4f46bb959a30549f0f3d17e903858))
+
 ## [1.7.13](https://github.com/MythEclipse/hub/compare/v1.7.12...v1.7.13) (2026-12-31)
 
 
