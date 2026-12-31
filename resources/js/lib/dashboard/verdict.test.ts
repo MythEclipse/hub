@@ -49,7 +49,7 @@ describe("sheetVerdict", () => {
     );
     assert.notEqual(v.text, t.allOperational);
     assert.equal(v.text, `1 ${t.aboveThreshold}`);
-    assert.equal(v.tone, "pending");
+    assert.equal(v.tone, "fail");
   });
 
   it("ignores readings that were never scraped", () => {

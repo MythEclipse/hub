@@ -1,25 +1,49 @@
 import { Head, Link } from "@inertiajs/react";
+import { SiteShell } from "#/layouts/SiteShell";
+import { useI18n, useLocalePath } from "#/lib/i18n/context";
 
+/**
+ * Operative recovery: top-aligned on the same spine as every other surface,
+ * inside the static header. The status code is the headline reading; the two
+ * links lead back to the portfolio and to the live host.
+ */
 export default function Error({ status }: { status?: number }) {
+  const { t } = useI18n();
+  const localePath = useLocalePath();
+  const code = status ?? 404;
+
   return (
     <>
-      <Head title={`${status ?? 404} — Signal Room`} />
-      <main className="flex min-h-screen flex-1 flex-col items-center justify-center gap-5 bg-paper px-6 py-24 text-center text-ink">
-        <img
-          src="/brand/not-found-crt.png"
-          width={288}
-          height={216}
-          alt="404 — No Signal CRT monitor"
-          className="pixel-art select-none"
-        />
-        <p className="field-label text-fail">no signal {"//"} not found</p>
-        <Link
-          href="/"
-          className="inline-flex items-center rounded-full border border-rule px-5 py-2 font-mono text-[10px] font-bold tracking-[0.14em] text-ink uppercase transition-colors hover:border-ink hover:bg-paper-raised"
-        >
-          return to signal room
-        </Link>
-      </main>
+      <Head title={`${code} — Signal Room`} />
+      <SiteShell>
+        <section className="rule-section flex flex-col gap-8 pt-8 pb-12 md:flex-row md:gap-12">
+          <img
+            src="/brand/not-found-crt.png"
+            width={288}
+            height={216}
+            alt={`${code} — ${t.status.noData} CRT`}
+            className="pixel-art select-none"
+          />
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-6 border-l-2 border-fail pl-6">
+            <h1 className="poster text-fail">{code}</h1>
+            <p className="prose">{t.dashboard.note}</p>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                href={localePath("/")}
+                className="control rounded-full border border-rule-strong px-5 font-mono text-[11px] font-semibold tracking-[0.10em] text-ink uppercase"
+              >
+                {t.dashboard.returnTo}
+              </Link>
+              <Link
+                href={localePath("/dashboard")}
+                className="control rounded-full border border-rule-strong px-5 font-mono text-[11px] font-semibold tracking-[0.10em] text-pass uppercase"
+              >
+                {t.actions.dashboard}
+              </Link>
+            </div>
+          </div>
+        </section>
+      </SiteShell>
     </>
   );
 }
