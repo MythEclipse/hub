@@ -93,16 +93,19 @@ frontend checks on push; version bumps belong to semantic-release on `main`.
 
 ## Deploy
 
-`main` pushes run `.github/workflows/deploy.yml`: lint, typecheck, frontend
-tests, `cargo fmt --check`, `cargo clippy`, `cargo test`, the prune-cap fixture
-test, frontend build and `cargo build --release --locked`, then a deploy job that
-scps `scripts/deploy-direct.sh` to the VPS over SSH. The script checks the SHA
-out under `/opt/hub/releases/<sha>`, runs `npm ci && npm run build` and
-`cargo build --release --locked`, asserts `bin/hub` and
-`public/build/manifest.json` exist, preflights the unit's `ExecStart`, flips the
-`/opt/hub/current` symlink atomically, restarts `hub` and health-checks
-`http://127.0.0.1:4003/healthz`, rolling back on failure and pruning to the live
-release plus one rollback target.
+`main` pushes run `.github/workflows/deploy.yml`: parallel `rust` and `frontend`
+checks (fmt, clippy, tests, route list, deploy script syntax, prune-cap fixture,
+lint, typecheck, frontend build), then a `build` job that compiles
+`cargo build --release --locked` and the Vite bundle once, packages
+`payload.tar.gz` (`bin/hub`, `public/`, `resources/views/`,
+`deploy/hub.service`) with `payload.sha256`, and uploads the `hub-release`
+artifact. The `deploy` job ships `scripts/deploy-direct.sh` and a short-lived
+`GITHUB_TOKEN` over SSH stdin; the VPS pulls the artifact directly from GitHub
+Actions, verifies its sha256 digest, installs it under `/opt/hub/releases/<sha>`,
+preflights the unit's `ExecStart`, flips the `/opt/hub/current` symlink
+atomically, restarts `hub` and health-checks `http://127.0.0.1:4003/healthz`,
+rolling back on failure and pruning to the live release plus one rollback
+target. No git clone, Node, or Rust toolchain is needed on the VPS.
 
 The Laravel for Rust binary serves both the Inertia pages and the JSON API on
 port 4003, so there is one process and no CORS. The health probe is `/healthz`;

@@ -7,11 +7,11 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, master]
+    branches-ignore: [main]
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -19,9 +19,13 @@ permissions:
 
 jobs:
   rust:
-    name: Rust (fmt, clippy, tests, build)
+    name: Rust (fmt, clippy, tests)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_BUILD_BUILD_DIR: "{workspace-root}/target"
     steps:
       - uses: actions/checkout@v7
 
@@ -54,11 +58,11 @@ jobs:
       - name: Test
         run: cargo test --locked
 
-      - name: Build release
-        run: cargo build --release --locked
-
       - name: Route list
         run: cargo run --locked -- route:list
+
+      - name: Deploy script syntax
+        run: bash -n scripts/deploy-direct.sh
 
       - name: Prune release cap test
         run: bash scripts/tests/prune-release-cap.sh

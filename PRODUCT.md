@@ -52,11 +52,13 @@ check any claim against a running system in one click.
 - In production the Laravel for Rust binary serves both the Inertia pages and
   the JSON API on port 4003 — one process, no CORS. Caddy publishes it at
   `hub.asepharyana.my.id` and `asepharyana.my.id`.
-- Deploy: push to `main` → GitHub Actions runs the Rust/frontend gates and
-  builds, then SSHes `scripts/deploy-direct.sh` to the VPS, which checks out the
-  SHA under `/opt/hub/releases/<sha>`, builds, flips the `current` symlink,
-  restarts the `hub` systemd unit and health-checks `/healthz`. Rollback on
-  failure.
+- Deploy: push to `main` → GitHub Actions runs the Rust/frontend gates, builds
+  the release binary and Vite bundle once, uploads a checksummed `hub-release`
+  artifact, and ships `scripts/deploy-direct.sh` + a short-lived token to the
+  VPS. The VPS pulls the artifact directly from GitHub Actions, verifies its
+  sha256 digest, installs it under `/opt/hub/releases/<sha>`, flips the
+  `current` symlink, restarts the `hub` systemd unit and health-checks
+  `/healthz`. Rollback on failure; no build toolchain needed on the VPS.
 - The monitored host is `host1760805970`. Nothing about the service list is
   written in source: units are read from `/etc/systemd/system`, state from
   `systemctl show`, hostnames from Caddy's live admin API joined on port, and a

@@ -1,5 +1,8 @@
-name: Deploy Hub
+name: Build & Deploy
 
+# Builds the release binary and Vite frontend once in GitHub Actions, uploads a
+# checksummed payload artifact, and tells the VPS to pull and activate that
+# artifact directly from GitHub Actions — no git clone or build on the VPS.
 on:
   push:
     branches: [main]
@@ -13,96 +16,269 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  rust:
+    name: Rust (fmt, clippy, tests)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_BUILD_BUILD_DIR: "{workspace-root}/target"
     steps:
       - uses: actions/checkout@v7
 
-      - name: Setup Node
-        uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
+          cache-dependency-path: package-lock.json
 
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          components: clippy, rustfmt
+          components: rustfmt, clippy
 
-      - name: Install dependencies
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+
+      - name: Install frontend dependencies
         run: npm ci
 
-      - name: Lint
-        run: npm run lint
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Frontend tests
-        run: npm test
-
-      - name: Build frontend
+      - name: Build frontend assets
         run: npm run build
 
       - name: Rust format
         run: cargo fmt --check
 
       - name: Rust clippy
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --all-targets --locked -- -D warnings
 
       - name: Rust tests
         run: cargo test --locked
 
+      - name: Route list
+        run: cargo run --locked -- route:list
+
+      - name: Deploy script syntax
+        run: bash -n scripts/deploy-direct.sh
+
       - name: Release prune cap
-        # The prune block lives in bash, not in the type system, so node:test
-        # cannot see it. This runs the real block against a fixture where
-        # `current` points at the OLDEST release — the case whose broken guard
-        # would have pruned the running release.
         run: bash scripts/tests/prune-release-cap.sh
+
+  frontend:
+    name: Frontend (check, typecheck, tests, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint and format
+        run: npm run check
+
+      - name: Typecheck
+        run: npm run types:check
+
+      - name: Test
+        run: npm run test
+
+      - name: Build assets
+        run: npm run build
+
+  build:
+    name: Build release payload
+    needs: [rust, frontend]
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      CARGO_BUILD_BUILD_DIR: "{workspace-root}/target"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build frontend assets
+        run: npm run build
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
 
       - name: Build release binary
         run: cargo build --release --locked
 
+      - name: Assemble release payload
+        run: |
+          set -euo pipefail
+          BIN=target/release/hub
+          test -x "$BIN"
+          ldd "$BIN"
+
+          rm -rf payload
+          mkdir -p payload/bin payload/public payload/resources payload/deploy
+          cp "$BIN" payload/bin/hub
+          chmod 0755 payload/bin/hub
+          cp -a public/. payload/public/
+          rm -f payload/public/hot
+          cp -a resources/views payload/resources/views
+          cp -a deploy/hub.service payload/deploy/hub.service
+
+          for path in \
+            payload/bin/hub \
+            payload/public/build/manifest.json \
+            payload/resources/views/app.html \
+            payload/public/favicon.ico \
+            payload/public/site.webmanifest \
+            payload/deploy/hub.service; do
+            test -e "$path" || { echo "::error::missing $path in payload"; exit 1; }
+          done
+
+          tar -C payload -czf payload.tar.gz .
+          sha256sum payload.tar.gz | awk '{print $1}' > payload.sha256
+          ls -lh payload.tar.gz payload.sha256
+          cat payload.sha256
+          find payload -maxdepth 3 | sort | head -40
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hub-release
+          path: |
+            payload.tar.gz
+            payload.sha256
+          retention-days: 14
+          if-no-files-found: error
+
   deploy:
+    name: Deploy
     needs: build
-    runs-on: ubuntu-latest
-    # `github.ref`, NOT `event_name`. A manual `workflow_dispatch` RUNS THIS FILE
-    # FROM THE DISPATCHED REF and DOES receive the repository secrets, so an
-    # event-based gate would still let a dispatch aimed at a branch deploy that
-    # branch. Verified on mcpedia on 2026-10-17: a dispatch against a dependabot
-    # branch flipped every `current` symlink to unreviewed PR code.
+    # `github.ref`, NOT `event_name`. A manual `workflow_dispatch` runs from the
+    # dispatched ref and receives repository secrets, so an event-based gate
+    # would let a dispatch aimed at a branch deploy unreviewed code.
     if: ${{ github.ref == 'refs/heads/main' }}
-    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
     steps:
-      # Checkout is required: the deploy script is scp'd from THIS checkout,
-      # never from the payload that is live on the VPS.
       - uses: actions/checkout@v7
+
+      - name: Resolve artifact id
+        id: artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          response="$(curl --fail --silent --show-error \
+            --retry 3 --retry-delay 2 --retry-all-errors \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts")"
+          id="$(printf '%s' "$response" \
+            | jq -r '.artifacts[] | select(.name=="hub-release") | .id' | head -1)"
+          [ -n "$id" ] || { echo "::error::no hub-release artifact on this run"; exit 1; }
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "artifact $id"
 
       - name: Setup SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           VPS_HOST: ${{ secrets.VPS_HOST }}
         run: |
+          set -euo pipefail
           mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
           sed -i 's/\r$//' ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null 2>&1 || { echo "SSH key invalid"; exit 1; }
-          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          ssh-keygen -y -f ~/.ssh/id_ed25519 >/dev/null
+          for attempt in 1 2 3 4 5; do
+            if ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null && [ -s ~/.ssh/known_hosts ]; then
+              break
+            fi
+            if [ "$attempt" = "5" ]; then
+              echo "::error::could not read host key for $VPS_HOST after 5 attempts"
+              exit 1
+            fi
+            sleep $((attempt * 3))
+          done
 
-      - name: Copy deploy script to VPS
+      - name: Ship deploy script and token
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
-        run: scp -o BatchMode=yes scripts/deploy-direct.sh "$VPS_USER@$VPS_HOST:/tmp/hub-deploy-direct.sh"
-
-      - name: Deploy to VPS
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-          DEPLOY_SHA: ${{ github.sha }}
-          DEPLOY_REF: ${{ github.ref_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ssh -o BatchMode=yes "$VPS_USER@$VPS_HOST" \
-            "bash /tmp/hub-deploy-direct.sh '$DEPLOY_SHA' '$DEPLOY_REF'"
+          set -euo pipefail
+          ssh -i ~/.ssh/id_ed25519 -o BatchMode=yes -o ConnectTimeout=20 \
+            "$VPS_USER@$VPS_HOST" 'umask 077; cat > /tmp/hub-deploy-direct.sh' < scripts/deploy-direct.sh
+          printf '%s' "$GH_TOKEN" | ssh -i ~/.ssh/id_ed25519 -o BatchMode=yes -o ConnectTimeout=20 \
+            "$VPS_USER@$VPS_HOST" 'umask 077; cat > /tmp/hub-gh-token'
+
+      - name: Deploy on VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          ARTIFACT_ID: ${{ steps.artifact.outputs.id }}
+          REPO: ${{ github.repository }}
+          DEPLOY_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/id_ed25519 -o BatchMode=yes -o ConnectTimeout=20 \
+            "$VPS_USER@$VPS_HOST" \
+            "bash /tmp/hub-deploy-direct.sh '$ARTIFACT_ID' '$REPO' '$DEPLOY_SHA'"
+
+      - name: Verify service and public site
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/id_ed25519 -o BatchMode=yes -o ConnectTimeout=20 \
+            "$VPS_USER@$VPS_HOST" \
+            "systemctl is-active hub && systemctl show -p MainPID -p NRestarts -p ActiveEnterTimestamp --value hub && readlink -f /opt/hub/current && curl -fsS --max-time 10 http://127.0.0.1:4003/healthz && echo"
+
+          ok=0
+          for attempt in $(seq 1 12); do
+            code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 https://asepharyana.my.id/healthz || echo 000)"
+            echo "attempt $attempt: https://asepharyana.my.id/healthz -> $code"
+            if [ "$code" = "200" ]; then
+              ok=1
+              break
+            fi
+            sleep 5
+          done
+          [ "$ok" = "1" ] || { echo "::error::https://asepharyana.my.id/healthz did not return 200"; exit 1; }
+
+          for path in /id /en /id/dashboard /api/overview /favicon.ico /site.webmanifest; do
+            curl -fsS -o /dev/null --max-time 15 -w "$path %{http_code}\n" "https://asepharyana.my.id${path}"
+          done
+
+      - name: Clean up staging and token
+        if: always()
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          ssh -i ~/.ssh/id_ed25519 -o BatchMode=yes -o ConnectTimeout=20 \
+            "$VPS_USER@$VPS_HOST" 'rm -f /tmp/hub-deploy-direct.sh /tmp/hub-gh-token' || true
