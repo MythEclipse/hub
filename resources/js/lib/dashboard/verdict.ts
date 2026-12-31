@@ -38,13 +38,15 @@ export function sheetVerdict(
 ): Verdict {
   if (input.error) return { text: t.unreachable, tone: "fail" };
   if (input.services === 0) return { text: t.noServices, tone: "pending" };
+  // A fault is a fault at every scale: gaugeTone (>80) and serviceTone both
+  // report fail, so the header and poster cannot paint a degraded reading cool.
   if (input.degraded > 0) {
-    return { text: `${input.degraded} ${t.degraded}`, tone: "pending" };
+    return { text: `${input.degraded} ${t.degraded}`, tone: "fail" };
   }
 
   const strained = input.load.filter((v): v is number => v != null && v > 80).length;
   if (strained > 0) {
-    return { text: `${strained} ${t.aboveThreshold}`, tone: "pending" };
+    return { text: `${strained} ${t.aboveThreshold}`, tone: "fail" };
   }
 
   return { text: t.allOperational, tone: "pass" };

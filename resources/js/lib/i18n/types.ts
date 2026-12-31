@@ -15,7 +15,8 @@ export function isLocale(value: string): value is Locale {
  * other is a type error rather than an `undefined` that renders as blank space
  * in half the product. Contact values live here rather than in components:
  * they are content, they are translated (the label anyway), and they must
- * change in exactly one place.
+ * change in exactly one place. Every leaf is rendered somewhere — the copy
+ * test fails on unused keys so retired surfaces cannot leave dead strings.
  */
 export interface Messages {
   meta: {
@@ -26,7 +27,6 @@ export interface Messages {
   };
   hero: {
     statement: string;
-    scroll: string;
   };
   nav: {
     work: string;
@@ -34,48 +34,43 @@ export interface Messages {
     access: string;
     dashboard: string;
     switchLocale: string;
+    primary: string;
+    skip: string;
   };
-  /** The background ticker strip — one short word per item. */
-  ticker: readonly string[];
   form: {
     id: string;
     kind: string;
     revision: string;
-    cycle: string;
     verifiedStamp: string;
     ledger: string;
     ledgerNote: string;
   };
   subject: {
-    label: string;
     role: string;
     degree: string;
-    degreeNote: string;
     countersign: string;
     overall: string;
-    summary: string;
   };
   actions: {
+    emailCta: string;
     seeRunning: string;
-    email: string;
-    linkedin: string;
-    github: string;
-    dashboard: string;
     live: string;
-    source: string;
     emailAddress: string;
     linkedinUrl: string;
     /** Copies the router key or the example request to the clipboard. */
     copy: string;
     copied: string;
+    retry: string;
+    toggleTheme: string;
+    details: string;
+  };
+  contact: {
+    linkedin: string;
+    github: string;
   };
   status: {
     live: string;
     source: string;
-    always: string;
-    pass: string;
-    fail: string;
-    pending: string;
     noData: string;
     running: string;
     /** A job a timer will start again; it rests inactive between runs. */
@@ -83,13 +78,11 @@ export interface Messages {
     /** A `Type=oneshot` job that finished with nothing left to run it. */
     completed: string;
     degraded: string;
-    down: string;
     unknown: string;
     unreachable: string;
     allOperational: string;
     noServices: string;
     aboveThreshold: string;
-    unitSuffix: string;
     servicesRunning: string;
   };
   about: {
@@ -100,16 +93,9 @@ export interface Messages {
     p3: string;
   };
   ledger: {
-    count: string;
     heading: string;
-    whatItDoes: string;
-    whatItDoesHint: string;
-    whatItDoesClose: string;
-    details: string;
-    maintained: string;
   };
   dashboard: {
-    title: string;
     note: string;
     cpu: string;
     ofCores: string;
@@ -124,6 +110,12 @@ export interface Messages {
     routerModel: string;
     routerLatency: string;
     routerChecked: string;
+  };
+  error: {
+    detail: string;
+    artAlt: string;
+    returnTo: string;
+    inspect: string;
   };
   /**
    * The credentials block on the portfolio. The prose here states the terms of

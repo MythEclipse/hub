@@ -83,7 +83,9 @@ check any claim against a running system in one click.
   explicit no-data state — a fake "0% CPU" during an outage is a defect, not a
   fallback.
 - Visible contact channels exist: a `mailto:` email address, a LinkedIn link
-  and a GitHub link. No downloadable resume/CV was chosen.
+  and a GitHub link. Their canonical values live in the shared i18n
+  dictionaries (`resources/js/lib/i18n/{en,id}.ts`) rather than in components.
+  No downloadable resume/CV was chosen.
 - Bilingual id/en is implemented as first-class copy, with a header locale
   switch preserving the current subpath; neither language is a machine
   translation of the other.
@@ -107,18 +109,19 @@ check any claim against a running system in one click.
 
 ## Evidence on Hand
 
-- Six real, deployed projects with verified live hostnames and GitHub sources
+- Five real, deployed projects with verified live hostnames and GitHub sources
   in `resources/js/lib/projects.ts` — the product's strongest asset.
 - 29 monitored systemd units and a Prometheus endpoint, rendered live.
 - All project images/hostnames are reachable at time of writing.
 - **Absent — must not be fabricated:** no testimonials, no client logos, no
   named employers, no user counts, no performance benchmarks, no pricing, no
-  star counts, no "used by N developers". There is no CV PDF. There is no
-  photography. The only image asset in the repo is `favicon.ico`.
-- `email` and `LinkedIn` **URLs/addresses are not yet supplied** — the channels
-  are confirmed as requirements, the values are an open decision and must be
-  given by the owner before any contact UI is built. Do not guess or derive
-  them from git metadata.
+  star counts, no "used by N developers". There is no CV PDF and no
+  photography. The image assets are 16-bit pixel brand sprites and social
+  cards generated deterministically by `scripts/generate-brand-assets.py`
+  (`public/brand/*.png`, `public/og/*.png`, `public/favicon.*`, `public/icon-*.png`).
+- Contact values are defined once in `resources/js/lib/i18n/{en,id}.ts`
+  (`actions.emailAddress`, `actions.linkedinUrl`, plus the GitHub link) and
+  consumed by the contact UI; no component hardcodes a display copy of them.
 
 ## Product Principles
 

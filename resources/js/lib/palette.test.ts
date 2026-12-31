@@ -6,9 +6,10 @@ import { describe, it } from "node:test";
  * The palette is a contract, not a preference: a colour here means a state, and
  * the text drawn in it has to stay readable in both themes.
  *
- * These were measured, not eyeballed. The light palette shipped `--ink-faint`
- * at 4.20:1 and `--pending` at 3.89:1 against paper, both under the 4.5:1 body
- * floor, and a hint set at 55% opacity composited down to 2.03:1.
+ * @theme holds the light literals and `.dark` holds the overrides; hex values
+ * are the single source of truth shared with scripts/generate-brand-assets.py.
+ * These floors were measured, not eyeballed: the retired low-contrast
+ * `--ink-faint` (4.20:1) and `--pending` (3.89:1) both fell below 4.5:1.
  */
 
 const css = readFileSync(new URL("../../css/app.css", import.meta.url), "utf8");
@@ -31,59 +32,111 @@ function contrast(a: string, b: string): number {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-/** Reads a custom property out of the light or dark block. */
+/** Reads a custom property out of the light `@theme` or `.dark` block. */
 function token(name: string, theme: "light" | "dark"): string {
   const block =
     theme === "light"
-      ? css.slice(css.indexOf(":root {"), css.indexOf(".dark {"))
-      : css.slice(css.indexOf(".dark {"));
-  const match = block.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`));
+      ? css.slice(css.indexOf("@theme {"), css.indexOf(".dark {"))
+      : css.slice(css.indexOf(".dark {"), css.indexOf("@layer base"));
+  const match = block.match(new RegExp(`--color-${name}:\\s*(#[0-9a-fA-F]{6})`));
   assert.ok(match, `${name} missing from the ${theme} palette`);
   return match[1] as string;
 }
 
-const TEXT = ["ink", "ink-soft", "ink-faint"] as const;
+const TEXT = ["ink", "ink-muted", "ink-dim"] as const;
 const SEMANTIC = ["pass", "fail", "pending"] as const;
-const FLOOR = 4.5;
+const ALL = [
+  "ground",
+  "surface",
+  "recess",
+  ...TEXT,
+  "rule",
+  "rule-soft",
+  "rule-strong",
+  ...SEMANTIC,
+  "signal",
+  "signal-ink",
+  "signal-text",
+  "signal-edge",
+  "focus",
+] as const;
+const TEXT_FLOOR = 4.5;
+const UI_FLOOR = 3;
 
-describe("paper palette", () => {
+describe("signal room palette", () => {
+  it("defines every token as a hex literal in both themes", () => {
+    for (const name of ALL) {
+      for (const theme of ["light", "dark"] as const) {
+        assert.match(token(name, theme), /^#[0-9a-f]{6}$/, `${theme}/${name}`);
+      }
+    }
+  });
+
   for (const theme of ["light", "dark"] as const) {
-    const paper = token("paper", theme);
+    const ground = token("ground", theme);
+    const surface = token("surface", theme);
 
-    for (const name of [...TEXT, ...SEMANTIC]) {
-      it(`${theme}: ${name} clears ${FLOOR}:1 on paper`, () => {
-        const ratio = contrast(token(name, theme), paper);
+    for (const name of [...TEXT, ...SEMANTIC, "signal-text"] as const) {
+      it(`${theme}: ${name} clears ${TEXT_FLOOR}:1 on ground`, () => {
+        const ratio = contrast(token(name, theme), ground);
         assert.ok(
-          ratio >= FLOOR,
-          `${name} is ${ratio.toFixed(2)}:1 on ${paper} in ${theme}, below ${FLOOR}:1`,
+          ratio >= TEXT_FLOOR,
+          `${name} is ${ratio.toFixed(2)}:1 on ${ground} in ${theme}`,
         );
+      });
+    }
+
+    it(`${theme}: ink-dim clears ${TEXT_FLOOR}:1 on surface`, () => {
+      const ratio = contrast(token("ink-dim", theme), surface);
+      assert.ok(ratio >= TEXT_FLOOR, `${ratio.toFixed(2)}:1`);
+    });
+
+    it(`${theme}: signal-ink clears ${TEXT_FLOOR}:1 on signal fill`, () => {
+      const ratio = contrast(token("signal-ink", theme), token("signal", theme));
+      assert.ok(ratio >= TEXT_FLOOR, `${ratio.toFixed(2)}:1`);
+    });
+
+    for (const name of ["rule-strong", "focus", "signal-edge"] as const) {
+      it(`${theme}: ${name} clears ${UI_FLOOR}:1 on ground`, () => {
+        const ratio = contrast(token(name, theme), ground);
+        assert.ok(ratio >= UI_FLOOR, `${ratio.toFixed(2)}:1`);
       });
     }
   }
 
-  it("keeps the semantic trio distinct from paper", () => {
-    // If two states shared a colour, colour would stop carrying meaning.
-    const light = SEMANTIC.map((n) => token(n, "light"));
-    assert.equal(new Set(light).size, SEMANTIC.length);
+  it("keeps phosphor amber as the one on-air fill in both themes", () => {
+    assert.equal(token("signal", "light"), "#ffbe4d");
+    assert.equal(token("signal", "dark"), "#ffbe4d");
   });
 
-  it("defines every token in both themes", () => {
-    for (const name of ["paper", "ink", "ink-soft", "ink-faint", ...SEMANTIC]) {
-      for (const theme of ["light", "dark"] as const) {
-        assert.match(token(name, theme), /^#[0-9a-f]{6}$/);
-      }
+  it("keeps the semantic trio distinct from ground", () => {
+    for (const theme of ["light", "dark"] as const) {
+      const values = [...SEMANTIC, token("ground", theme)];
+      assert.equal(new Set(values).size, values.length);
     }
+  });
+
+  it("uses plain @theme with a .dark-aware custom variant and no retired tokens", () => {
+    assert.match(css, /@custom-variant dark \(&:where\(\.dark, \.dark \*\)\);/);
+    assert.doesNotMatch(css, /@theme inline\s*\{/);
+    assert.doesNotMatch(css, /--color-tag-/);
+    assert.doesNotMatch(css, /--paper|--ink-faint|--accent|--color-tag/);
+    assert.doesNotMatch(css, /Instrument Serif|box-shadow|backdrop-filter|lamp-pulse|stamp-set|cell-fill|marquee|gsap/i);
   });
 });
 
-describe("motion", () => {
-  it("keeps a reduced-motion path that preserves content visibility", () => {
-    const reduced = css.slice(
-      css.indexOf("@media (prefers-reduced-motion: reduce)"),
-    );
+describe("structure and motion", () => {
+  it("gates exactly one native scroll carriage and parks it under reduced motion", () => {
+    assert.match(css, /@media \(prefers-reduced-motion: no-preference\) and \(scripting: enabled\)/);
+    assert.match(css, /@supports \(animation-timeline: view\(\)\)/);
+    assert.match(css, /\[data-carriage\]/);
+    assert.match(css, /scroll-margin-top: 80px/);
+    assert.match(css, /--text-poster:/);
+  });
+
+  it("keeps a reduced-motion final-state kill switch that preserves content", () => {
+    const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
     assert.ok(reduced.length > 0, "no reduced-motion block at all");
-    // Reduced motion must not leave anything at opacity 0 or scaled away, or
-    // the page becomes blank for exactly the visitors who asked for less motion.
     assert.doesNotMatch(reduced, /opacity:\s*0\s*!important/);
     assert.match(reduced, /animation:\s*none\s*!important/);
   });

@@ -1,20 +1,22 @@
 <!DOCTYPE html>
-<html lang="{{ page.props.locale or 'id' }}" class="h-full" data-theme="dark">
+<html lang="{{ page.props.locale or 'id' }}" class="h-full">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#0e1722">
         <script>
             (function () {
+                var dark = true;
                 try {
-                    if (localStorage.getItem('theme') === 'light') {
-                        document.documentElement.classList.remove('dark');
-                        document.documentElement.classList.add('light');
-                    } else {
-                        document.documentElement.classList.add('dark');
-                    }
-                } catch (e) {
-                    document.documentElement.classList.add('dark');
-                }
+                    var stored = localStorage.getItem('theme');
+                    if (stored === 'light') dark = false;
+                    else if (stored === 'dark') dark = true;
+                } catch (e) {}
+                document.documentElement.classList.toggle('dark', dark);
+                document.documentElement.classList.remove('light');
+                document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+                var meta = document.querySelector('meta[name="theme-color"]');
+                if (meta) meta.setAttribute('content', dark ? '#0e1722' : '#eef1f5');
             })();
         </script>
         {{ vite_react_refresh() }}
