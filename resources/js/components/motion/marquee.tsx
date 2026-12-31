@@ -24,7 +24,7 @@ export function Marquee({ items, className }: { items: readonly string[]; classN
   );
 
   return (
-    <div className={cn("marquee border-y-2 border-rule bg-surface py-3", className)}>
+    <div className={cn("marquee border-y-2 border-signal-text bg-surface py-3", className)}>
       <div className="marquee__track">
         {group}
         <span aria-hidden="true" className="contents">

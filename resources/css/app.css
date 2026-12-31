@@ -198,6 +198,18 @@
   background: var(--color-surface);
 }
 
+/* A 3px on-air top edge marks the live instrument as the current reading. */
+.instrument-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--color-signal-text);
+  pointer-events: none;
+}
+
 /* ── The vertical spine ────────────────────────────────────────
    One continuous 2px rule holds every band and ledger row. Below 900px it
    sits on the left gutter; above 900px it lands at clamp(0px, 26vw, 336px)
@@ -260,7 +272,7 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.1em;
-  color: var(--color-ink-dim);
+  color: var(--color-signal-text);
   pointer-events: none;
 }
 
@@ -351,7 +363,20 @@
 
 /* ── Rules, cells and shortage ───────────────────────────────── */
 .rule-section {
+  position: relative;
   border-top: 2px solid var(--color-rule);
+}
+
+/* A short amber registration notch marks each band on the spine. */
+.rule-section::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: var(--spine-x);
+  width: 32px;
+  height: 3px;
+  background: var(--color-signal-text);
+  pointer-events: none;
 }
 
 .rule-row {
@@ -419,7 +444,7 @@
   bottom: -3px;
   left: 80%;
   width: 1px;
-  background: var(--color-rule-strong);
+  background: var(--color-signal-text);
   pointer-events: none;
 }
 
@@ -467,11 +492,10 @@
 
 @keyframes stamp-set {
   0% {
-    opacity: 0;
     transform: rotate(-8deg) scale(1.16);
   }
   60% {
-    opacity: 1;
+    transform: rotate(-3.5deg) scale(1.03);
   }
   100% {
     opacity: 1;
@@ -511,7 +535,7 @@
 }
 
 .nav-link[aria-current="page"] {
-  border-bottom-color: var(--color-ink);
+  border-bottom-color: var(--color-signal-text);
   color: var(--color-ink);
 }
 
@@ -547,7 +571,7 @@
       background-color var(--dur-hover) ease;
   }
   .nav-link:hover {
-    border-bottom-color: var(--color-ink);
+    border-bottom-color: var(--color-signal-text);
     color: var(--color-ink);
   }
   .control {

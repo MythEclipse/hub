@@ -242,7 +242,7 @@ and `palette.test.ts`.
 | `--color-pending` | `#2b589c` · `oklch(0.465 0.121 258.6)` | `#8ab8ff` · `oklch(0.778 0.114 258.9)` | Degraded / queued / `NO DATA` word (cool, never green) |
 | `--color-signal` | `#ffbe4d` · `oklch(0.842 0.146 78.0)` | `#ffbe4d` · `oklch(0.842 0.146 78.0)` | Fill only: live lamp, carriage, contact CTA |
 | `--color-signal-ink` | `#101924` · `oklch(0.210 0.026 253.9)` | `#101924` · `oklch(0.210 0.026 253.9)` | Type on `--color-signal` |
-| `--color-signal-text` | `#7a4a00` · `oklch(0.454 0.100 68.1)` | `#ffcc6b` · `oklch(0.871 0.128 81.8)` | Amber used as text / inline rule |
+| `--color-signal-text` | `#7a4a00` · `oklch(0.454 0.100 68.1)` | `#ffcc6b` · `oklch(0.871 0.128 81.8)` | Amber used as text / inline rule: active nav, band index and spine notch, ticker frame, live instrument edge, threshold tick, dashboard numerator |
 | `--color-signal-edge` | `#101924` · `oklch(0.210 0.026 253.9)` | `#ffcc6b` · `oklch(0.871 0.128 81.8)` | 2px border around amber CTA so fill has ≥3:1 edge |
 | `--color-focus` | `#7a4a00` · `oklch(0.454 0.100 68.1)` | `#ffcc6b` · `oklch(0.871 0.128 81.8)` | 2px `:focus-visible` ring, offset 2px |
 
@@ -311,7 +311,12 @@ vertical spine on `scroll(root block)` with native CSS
 `@supports (animation-timeline: view()) and (order: sibling-index())`.
 All GSAP scenes use `gsap.matchMedia()` + `mm.revert()` so React StrictMode
 and reduced motion leave clean final state: everything visible, no transforms,
-carriage parked, stamp holding its tilt.
+carriage parked, stamp holding its tilt. Entrances that set a hidden `from()`
+state are additionally gated by `visibleEntrance` on `document.visibilityState`:
+background tabs pause `requestAnimationFrame`, so no entrance is created while
+hidden and any in-flight entrance is committed to its final state on
+`visibilitychange` — content is never left at `opacity: 0`. The stamp keyframe
+never fades opacity, and the reduced-motion kill switch forces `opacity: 1`.
 
 ## Voice & Content Strategy
 
