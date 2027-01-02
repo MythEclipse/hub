@@ -5,6 +5,8 @@
 
 * **ci:** unify CI/CD on static musl builds, multi-arch alpine release images, and artifact-based VPS deploy
 
+## [1.7.12](https://github.com/MythEclipse/hub/compare/v1.7.11...v1.7.12) (2026-12-31)
+
 ## [1.7.11](https://github.com/MythEclipse/hub/compare/v1.7.10...v1.7.11) (2026-12-30)
 
 
