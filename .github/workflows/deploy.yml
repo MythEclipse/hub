@@ -1,8 +1,9 @@
 name: Build & Deploy
 
-# Builds the release binary and Vite frontend once in GitHub Actions, uploads a
-# checksummed payload artifact, and tells the VPS to pull and activate that
-# artifact directly from GitHub Actions — no git clone or build on the VPS.
+# Builds the static musl release binary and Vite frontend once in GitHub
+# Actions, uploads a checksummed payload artifact, and tells the VPS to pull
+# and activate that artifact directly from GitHub Actions — no git clone or
+# build on the VPS.
 on:
   push:
     branches: [main]
@@ -18,20 +19,13 @@ permissions:
 jobs:
   rust:
     name: Rust (fmt, clippy, tests)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
-      CARGO_BUILD_BUILD_DIR: "{workspace-root}/target"
     steps:
       - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: package-lock.json
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -40,12 +34,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           cache-on-failure: true
-
-      - name: Install frontend dependencies
-        run: npm ci
-
-      - name: Build frontend assets
-        run: npm run build
 
       - name: Rust format
         run: cargo fmt --check
@@ -67,7 +55,7 @@ jobs:
 
   frontend:
     name: Frontend (check, typecheck, tests, build)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -94,15 +82,14 @@ jobs:
         run: npm run build
 
   build:
-    name: Build release payload
+    name: Build static musl release payload
     needs: [rust, frontend]
     if: ${{ github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     env:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
-      CARGO_BUILD_BUILD_DIR: "{workspace-root}/target"
     steps:
       - uses: actions/checkout@v7
 
@@ -116,28 +103,48 @@ jobs:
         run: npm ci
 
       - name: Build frontend assets
-        run: npm run build
+        run: |
+          set -euo pipefail
+          npm run build
+          rm -f public/hot
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
 
       - uses: Swatinem/rust-cache@v2
         with:
+          key: deploy-musl-amd64
           cache-on-failure: true
 
-      - name: Build release binary
-        run: cargo build --release --locked
+      - name: Install musl build tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends musl-tools cmake
+
+      - name: Build release binary (static musl)
+        run: cargo build --release --locked --target x86_64-unknown-linux-musl --bin hub
+
+      - name: Verify static musl binary
+        run: |
+          set -euo pipefail
+          bin=target/x86_64-unknown-linux-musl/release/hub
+          test -x "$bin"
+          file "$bin"
+          if ldd "$bin" 2>&1 | grep -q ' dynamically linked'; then
+            echo "::error::$bin is dynamically linked, expected static musl"
+            exit 1
+          fi
 
       - name: Assemble release payload
         run: |
           set -euo pipefail
-          BIN=target/release/hub
-          test -x "$BIN"
-          ldd "$BIN"
+          BIN=target/x86_64-unknown-linux-musl/release/hub
 
           rm -rf payload
           mkdir -p payload/bin payload/public payload/resources payload/deploy
-          cp "$BIN" payload/bin/hub
-          chmod 0755 payload/bin/hub
+          install -m 0755 "$BIN" payload/bin/hub
           cp -a public/. payload/public/
           rm -f payload/public/hot
           cp -a resources/views payload/resources/views
@@ -159,7 +166,7 @@ jobs:
           cat payload.sha256
           find payload -maxdepth 3 | sort | head -40
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v4
         with:
           name: hub-release
           path: |
@@ -175,7 +182,7 @@ jobs:
     # dispatched ref and receives repository secrets, so an event-based gate
     # would let a dispatch aimed at a branch deploy unreviewed code.
     if: ${{ github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read

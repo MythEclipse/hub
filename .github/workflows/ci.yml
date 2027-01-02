@@ -1,13 +1,9 @@
 name: CI
 
-# Pull-request and main gates for the single-crate Laravel for Rust app. The
-# Rust job owns the backend and its HTTP tests; the frontend job owns the
-# Inertia pages and Vite build. Neither needs a database: hub is read-only and
-# tests use in-memory fakes.
 on:
   pull_request:
   push:
-    branches-ignore: [main]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -19,21 +15,14 @@ permissions:
 
 jobs:
   rust:
-    name: Rust (fmt, clippy, tests)
-    runs-on: ubuntu-latest
+    name: Rust (format, clippy, tests)
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: 0
-      CARGO_BUILD_BUILD_DIR: "{workspace-root}/target"
     steps:
       - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: package-lock.json
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -42,12 +31,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           cache-on-failure: true
-
-      - name: Install frontend dependencies
-        run: npm ci
-
-      - name: Build frontend assets
-        run: npm run build
 
       - name: Format
         run: cargo fmt --check
@@ -68,8 +51,8 @@ jobs:
         run: bash scripts/tests/prune-release-cap.sh
 
   frontend:
-    name: Frontend (check, typecheck, tests, build)
-    runs-on: ubuntu-latest
+    name: Frontend (lint, typecheck, build)
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -80,7 +63,7 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      - name: Install
+      - name: Install dependencies
         run: npm ci
 
       - name: Lint and format
@@ -92,5 +75,5 @@ jobs:
       - name: Test
         run: npm run test
 
-      - name: Build assets
+      - name: Build frontend assets
         run: npm run build
