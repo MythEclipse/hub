@@ -24,6 +24,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -31,6 +37,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           cache-on-failure: true
+
+      # HTTP tests assert /healthz readiness against public/build/manifest.json.
+      - name: Install frontend dependencies and build assets
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
 
       - name: Format
         run: cargo fmt --check
