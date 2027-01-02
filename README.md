@@ -183,12 +183,16 @@ The commit prefix decides the version bump — nobody types a version number:
 | `BREAKING CHANGE:` in the footer                   | major bump                       |
 | `chore`, `ci`, `docs`, `refactor`, `test`, `build` | patch bump, or no release at all |
 
-A release publishes a tag, a GitHub Release and the changelog. Before committing,
-`@semantic-release/exec` runs `node scripts/bump-version.mjs <version>`, which
-writes the same version into `package.json`, `package-lock.json`, `Cargo.toml` and `Cargo.lock` so the
-release tag, npm manifest and Rust crate can never disagree. The same workflow
-then builds and pushes one container image per service to GHCR at exactly that
-version, so an image tag always matches a git tag:
+A release publishes a tag, a GitHub Release and the changelog via
+semantic-release. Before committing, `@semantic-release/exec` runs
+`node scripts/bump-version.mjs <version>`, which writes the same version into
+`package.json`, `package-lock.json`, `Cargo.toml` and `Cargo.lock` so the
+release tag, npm manifest and Rust crate can never disagree. Pushing the `v*`
+tag (or dispatching `release.yml`) then validates the tag against
+`Cargo.toml`, builds the static musl binaries for amd64 and arm64, uploads
+`hub-linux-<arch>.tar.gz` to the GitHub Release, and pushes one multi-arch
+container image to GHCR at exactly that version, so an image tag always
+matches a git tag:
 
 This repo publishes 1 image(s):
 
@@ -202,35 +206,33 @@ Pull one without touching the registry UI:
 docker pull ghcr.io/mytheclipse/hub:<version>
 ```
 
-The image is multi-stage: Node builds the Vite assets, Rust builds the release
-binary, and the runtime is Debian slim with no Node runtime, a non-root `app`
-user, CA certificates, `public/` (including `public/build`), `resources/views`
-and a `/healthz` `HEALTHCHECK`. Image builds are verified through GitHub Actions
-rather than local `docker build`.
+The release workflow builds frontend assets once, then builds static musl Rust
+binaries once each for amd64 and arm64. It packages both binaries and their
+assets into GitHub Release archives, then builds a multi-arch `alpine:3.21`
+image from those prebuilt binaries (no Node or Rust toolchain in Docker). The
+runtime has CA certificates, a non-root `hub` user, `public/` (including
+`public/build`), `resources/views`, and a `/healthz` `HEALTHCHECK`. Stable
+releases publish both `:<version>` and `:latest`; prereleases do not move
+`:latest`.
 
-### Adding or removing an image
+### Release pipeline
 
-Do not edit `.github/workflows/release.yml` to change which images are built.
-The list lives in `.github/docker-images.json`:
+`.github/workflows/release.yml` runs on a `v*` tag push or `workflow_dispatch`:
 
-```json
-{ "images": [{ "package": "<service>", "context": ".", "file": "Dockerfile" }] }
-```
+1. `prepare` validates that the tag equals `[package].version` in `Cargo.toml`
+   and creates the GitHub Release if it does not exist.
+2. `frontend` builds the Vite assets once and shares them as an artifact.
+3. `build` runs a matrix over `x86_64-unknown-linux-musl` (amd64) and
+   `aarch64-unknown-linux-musl` (arm64), packaging
+   `hub-linux-<arch>.tar.gz` (binary + `public/` + `resources/views` +
+   `deploy/hub.service`) and uploading it to the GitHub Release.
+4. `docker` stages those prebuilt binaries as `amd64/hub` and `arm64/hub`,
+   builds `linux/amd64,linux/arm64` with buildx/QEMU, and pushes
+   `ghcr.io/mytheclipse/hub:<version>` (plus `:latest` for stable releases).
 
-- `package` becomes the GHCR path component, so it must be lowercase
-  `[a-z0-9._-]`. It does not have to match the repo name.
-- `context` is the build context directory, `file` the Dockerfile within it.
-- `build_args` is an object of `KEY=value` pairs; the pipeline flattens it before
-  the matrix, so both the object and a pre-joined `"A=1\nB=2"` string work.
-- `"enabled": false` keeps an entry documented but skips building it. **An empty
-  or fully disabled list fails the run** rather than publishing nothing.
-
-Every enabled entry must have a `Dockerfile` **and** a `.dockerignore` in its
-context, and both must be tracked by git — CI cannot see an untracked file, and a
-missing `.dockerignore` silently ships `node_modules/` and `.git` inside the image.
-
-`latest` tracks the newest stable release. Prereleases (`1.2.0-rc.1`) are
-tagged but never promote `latest`.
+Prereleases (`1.2.0-rc.1`) are tagged but never promote `latest`.
+`.github/docker-images.json` no longer drives the build; it is kept only as
+documentation of the published package.
 
 ### If a release fails
 
@@ -241,5 +243,5 @@ gh run list --workflow=release.yml --limit 5
 gh run view <run-id> --log-failed
 ```
 
-A run that only built images and published no tag is normal for a `chore` push:
-there was nothing to release, so no version was derived and no image was tagged.
+A release run is triggered only by a `v*` tag or a manual dispatch, and fails
+immediately if the tag does not match `Cargo.toml`'s version.
